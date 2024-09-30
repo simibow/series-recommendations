@@ -24,9 +24,9 @@ Ensure you have Flutter installed along with the necessary IDE and platform-spec
 Use the following commands to clean and retrieve dependencies:
 
 cd series_app_duo
-flutter clean
-flutter pub get
-flutter run
+- flutter clean
+- flutter pub get
+- flutter run
 
 ## Dependencies used
 Flutter will get you everything you need! Use flutter clean first, to remove all pre-existing dependencies. Then use flutter pub get to get all required dependencies for the app.
