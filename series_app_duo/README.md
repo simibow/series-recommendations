@@ -1,16 +1,34 @@
-# series_app_duo
+# Video streaming duo app
+ Hello
+## Features
 
-A new Flutter project.
 
-## Getting Started
 
-This project is a starting point for a Flutter application.
+## Requirements
 
-A few resources to get you started if this is your first Flutter project:
+### To Run the App
+Android: Version 12 or higher.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### To Build the App
+IDE: An IDE, such as VS Code.
+Flutter and Dart Extensions: Recommended for the IDE of choice.
+Android: Android Studio for Android app building.
+iOS: Xcode for iOS app building.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Installation requirements
+
+### Prepare the Environment
+Ensure you have Flutter installed along with the necessary IDE and platform-specific tools (Android Studio for Android, Xcode for iOS).
+
+### Run the App
+Use the following commands to clean and retrieve dependencies:
+
+cd series_app_duo
+flutter clean
+flutter pub get
+flutter run
+
+## Dependencies used
+Flutter will get you everything you need! Use flutter clean first, to remove all pre-existing dependencies. Then use flutter pub get to get all required dependencies for the app.
+
+## Resources and references
