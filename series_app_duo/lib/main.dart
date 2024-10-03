@@ -3,6 +3,9 @@ import 'wheel.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 
 void main() {
-  runApp(const MyWheel());
+  runApp(
+    MaterialApp(
+      home: MyWheel(), // The widget of wheel
+    ),
+  );
 }
-
