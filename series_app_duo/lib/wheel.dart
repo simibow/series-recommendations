@@ -131,7 +131,14 @@ class _MyWheelState extends State<MyWheel> {
                     ),
                   ),
 
-                  SizedBox(height: 20,)
+                  SizedBox(height: 20,),
+                  ElevatedButton(
+                    onPressed: () {
+                    Navigator.push(
+                      context, MaterialPageRoute(
+                        builder: (context) => WheelResult()));
+                  }, 
+                  child: Text('Open Result page')) // Jusr for test
                 ],
                 
               ),
@@ -139,6 +146,31 @@ class _MyWheelState extends State<MyWheel> {
           ),
         ),
 
+    );
+  }
+}
+
+// The result of which movie was chosen in the Spin the wheel game
+class WheelResult extends StatelessWidget {
+  const WheelResult({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: 
+        Scaffold(
+          body: Container(
+             decoration: BoxDecoration(
+              gradient: LinearGradient(
+              colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)], // Define the colors for the gradient
+              begin: Alignment.topCenter, // Where it starts and ends
+              end: Alignment.bottomCenter, 
+              ),
+            ),
+            
+          
+        ),
+      ),
     );
   }
 }
