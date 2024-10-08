@@ -21,6 +21,7 @@ class _MyWheelState extends State<MyWheel> {
     super.dispose();
   }
 
+// UI design 
 
    @override
   Widget build(BuildContext context) {
@@ -38,10 +39,15 @@ class _MyWheelState extends State<MyWheel> {
     return SafeArea(
       child: 
         Scaffold(
-         
           body: Container(
-            
-            child: GestureDetector(
+             decoration: BoxDecoration(
+              gradient: LinearGradient(
+              colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)], // Define the colors for the gradient
+              begin: Alignment.topCenter, // Where it starts and ends
+              end: Alignment.bottomCenter, 
+              ),
+            ),
+            child: GestureDetector( 
               onTap: () {
                 setState(() {
                   selected.add(
@@ -51,13 +57,34 @@ class _MyWheelState extends State<MyWheel> {
               },
               child: Column(
                 children: [
-                  Text('Are you ready for us to decide for you?', style: TextStyle(fontWeight:FontWeight.bold),),
-                  Text('Click on the wheel', style: TextStyle(fontWeight:FontWeight.w300),),
+                  Padding(
+                    padding: const EdgeInsets.only(left:20.0, right: 20.0, top: 40.0, bottom: 14.0),
+                    child: Center(
+                      child: Text('Are you ready for us to decide for you?',
+                      textAlign: TextAlign.center,
+                      style: 
+                      TextStyle(
+                        fontWeight:FontWeight.bold,
+                        fontSize:23,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  Center(
+                    child: Text('Click on the wheel', 
+                    textAlign: TextAlign.center,
+                    style: TextStyle
+                    (fontWeight:FontWeight.w300,
+                    fontSize: 18),),
+                  ),
         
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(left:10.0, right: 10.0),
-                      child: Container(
+                      child: Container( // Extra shadow in the back
+                        width: 300,
+                        height: 300,
                         decoration: BoxDecoration(
                         shape: BoxShape.circle,
                           boxShadow: [
@@ -69,7 +96,7 @@ class _MyWheelState extends State<MyWheel> {
                             ),
                           ],
                         ),
-                        child: FortuneWheel(
+                        child: FortuneWheel( // This is the code from the package fortune wheel
                           selected: selected.stream,
                             styleStrategy: UniformStyleStrategy(
                             color: Color(0xFFEEE83F), 
@@ -88,13 +115,25 @@ class _MyWheelState extends State<MyWheel> {
                             ),
                           ],
                           items: [
-                            for (var it in items) FortuneItem(child: Text(it)),
+                            for (var it in items) FortuneItem(child: Text(it)), // Display list items
                           ],
                         ),
                       ),
                     ),
                   ),
+                  ClipRRect( // Make it circular
+                    borderRadius: BorderRadius.circular(20.0), // Adjust the radius as needed
+                    child: Image.asset(
+                      "assets/200w.gif",
+                      height: 150, 
+                      width: 150, 
+                      fit: BoxFit.cover, // Ensures the image covers the clipped area
+                    ),
+                  ),
+
+                  SizedBox(height: 20,)
                 ],
+                
               ),
             ),
           ),
