@@ -9,12 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:series_app_duo/main.dart';
-import 'package:series_app_duo/wheel.dart';
+import 'package:series_app_duo/steps.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyWheel());
+    await tester.pumpWidget(const MyPhysicalActivity());
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

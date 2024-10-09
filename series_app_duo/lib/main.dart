@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'wheel.dart';
+import 'steps.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
+import 'package:pedometer/pedometer.dart';
+
 
 void main() {
   runApp(
     MaterialApp(
-      home: MyWheel(), // The widget of wheel
+      home: MyPhysicalActivity(), // The widget of the step tracker
     ),
   );
 }
