@@ -38,6 +38,10 @@ class _MyPhysicalActivityState extends State<MyPhysicalActivity> {
      
     setState(() {
       _steps = event.steps;
+      
+      
+      // assessActivity(); TEST
+
 
       if (_currentDay.day != DateTime.now().day) {
         // New day detected, reset daily steps
@@ -92,6 +96,15 @@ void _startDailyCheck() {
 void resetSteps(DateTime now) {
   _stepsAtStartOfDay = _steps; // Save the current step count as the start of the new day
   _stepsToday = 0; // Start from 0 for each day
+}
+
+// The function that will display the alert in case the user wasn't very active today. Let's put 200 as "lazy day"
+void assessActivity() {
+  DateTime now = DateTime.now(); // Get the current date and time
+
+  if (_stepsToday < 200 && now.hour >= 17) { // Fulfill both conditions (only 200 steps and past 5pm)
+    print('You have been not so active today.');
+  }
 }
 
   // UI design
