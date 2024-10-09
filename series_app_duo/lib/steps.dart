@@ -19,22 +19,33 @@ class MyPhysicalActivity extends StatefulWidget {
 class _MyPhysicalActivityState extends State<MyPhysicalActivity> {
   late Stream<StepCount> _stepCountStream;
   int _steps = 0; // Holds value of steps since last reboot, initially it's nothing
+  int _stepsToday = 0; // Steps of just today
+  int _stepsAtStartOfDay = 0; // For measuring todays steps
   DateTime _currentDay = DateTime.now(); // Holds todays date and then can compare it with next date
 
   @override
   void initState() {
     super.initState();
     initPlatformState(); // Permission checks
+    _startDailyCheck();
   }
 
   void onStepCount(StepCount event) { // Whenever new data is available (new steps are measured) it updates the UI
+
     DateTime now = DateTime.now(); // Define the current time
-    print(event); // prints the sentence with hour as well 
-    // print(event.steps); // prints only the number
     print(_steps); // prints only the number of steps
+    print(_stepsToday); // prints only the number of steps from today
      
     setState(() {
       _steps = event.steps;
+
+      if (_currentDay.day != DateTime.now().day) {
+        // New day detected, reset daily steps
+        resetSteps(DateTime.now());
+      } else {
+        // Calculate today's steps
+        _stepsToday = event.steps - _stepsAtStartOfDay; 
+      }
       }
     );
   }
@@ -65,6 +76,23 @@ Future<bool> _checkActivityRecognitionPermission() async {
 
     if (!mounted) return;
   }
+
+// Track if it's a new day already
+
+void _startDailyCheck() {
+  Timer.periodic(Duration(minutes: 1), (timer) { // Every minute check if the current day is same as the one stored in the variable
+      DateTime now = DateTime.now();
+      if (now.day != _currentDay.day) {
+        _currentDay = now; // Update the current day
+        resetSteps(now); // Reset the steps
+      }
+    });
+  }
+
+void resetSteps(DateTime now) {
+  _stepsAtStartOfDay = _steps; // Save the current step count as the start of the new day
+  _stepsToday = 0; // Start from 0 for each day
+}
 
   // UI design
   @override
@@ -188,7 +216,22 @@ Future<bool> _checkActivityRecognitionPermission() async {
 
                   SizedBox(height: 100,),
                   Text('$_steps for testing'),
+                  Text('$_stepsToday today'),
+                  
 
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      side: BorderSide(width: 0.5, color: Colors.black), 
+                      elevation: 3,
+                      backgroundColor: Color(0xFFFFFCA1)),
+                    onPressed: (){
+                      resetSteps(DateTime.now());
+                    },
+                    child: 
+                      Text('RESTART DAY', 
+                      style: TextStyle(
+                        color: Colors.black,
+                      ),)),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       side: BorderSide(width: 0.5, color: Colors.black), 
