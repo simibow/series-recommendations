@@ -190,30 +190,44 @@ class WheelResult extends StatelessWidget {
                   ),
 
                   Center(
-                    child: Text('$title', // Display the selected title from the previous page
+                    child: Text('"$title"', // Display the selected title from the previous page
                     textAlign: TextAlign.center,
                     style: TextStyle
-                    (fontWeight:FontWeight.bold,
-                    fontSize: 18),),
+                    (fontWeight:FontWeight.w600,
+                    color: Colors.blue.shade900,
+                    fontSize: 35),),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.only(top: 70.0, bottom: 70.0),
+                    child: ClipRRect( // Gif with rounded borders
+                    borderRadius: BorderRadius.circular(20.0),
+                    child: Image.asset(
+                      "assets/giphy.webp",
+                      height: 200,
+                      width: 300,
+                      fit: BoxFit.cover,
+                    ),
+                                    ),
                   ),
         
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left:10.0, right: 10.0),
-                      child: Container( // Extra shadow in the back
-                        width: 300,
-                        height: 300,
-                        decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
-                              spreadRadius: 3, 
-                              blurRadius: 5, 
-                              offset: Offset(0, 3), // Shadow position (x, y)
-                            ),
-                          ],
-                        ),
+                  // Expanded(
+                  //   child: Padding(
+                  //     padding: const EdgeInsets.only(left:10.0, right: 10.0),
+                  //     child: Container( // Extra shadow in the back
+                  //       width: 300,
+                  //       height: 300,
+                  //       decoration: BoxDecoration(
+                  //       shape: BoxShape.circle,
+                  //         boxShadow: [
+                  //           BoxShadow(
+                  //             color: Colors.black.withOpacity(0.3),
+                  //             spreadRadius: 3, 
+                  //             blurRadius: 5, 
+                  //             offset: Offset(0, 3), // Shadow position (x, y)
+                  //           ),
+                  //         ],
+                  //       ),
                         // child: FortuneWheel( // This is the code from the package fortune wheel
                         //   selected: selected.stream,
                         //     styleStrategy: UniformStyleStrategy(
@@ -236,9 +250,9 @@ class WheelResult extends StatelessWidget {
                         //     for (var it in items) FortuneItem(child: Text(it)), // Display list items
                         //   ],
                         // ),
-                      ),
-                    ),
-                  ),
+                  //     ),
+                  //   ),
+                  // ),
 
                    Center(
                     child: Text('Are you happy with this result?', 
@@ -259,9 +273,9 @@ class WheelResult extends StatelessWidget {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
                           onPressed: () {
-                          // Navigator.push(
-                          //   context, MaterialPageRoute(
-                          //     builder: (context) => WheelResult()));
+                          Navigator.push(
+                            context, MaterialPageRoute(
+                              builder: (context) => MyWheel())); // Go back to wheel window
                         }, 
                         child: Text('SPIN AGAIN', style: TextStyle(color: Colors.black),)),
                         
