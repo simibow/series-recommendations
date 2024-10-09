@@ -17,6 +17,55 @@ class MyPhysicalActivity extends StatefulWidget {
 }
 
 class _MyPhysicalActivityState extends State<MyPhysicalActivity> {
+  late Stream<StepCount> _stepCountStream;
+  int _steps = 0; // Holds value of steps since last reboot, initially it's nothing
+  DateTime _currentDay = DateTime.now(); // Holds todays date and then can compare it with next date
+
+  @override
+  void initState() {
+    super.initState();
+    initPlatformState(); // Permission checks
+  }
+
+  void onStepCount(StepCount event) { // Whenever new data is available (new steps are measured) it updates the UI
+    DateTime now = DateTime.now(); // Define the current time
+    print(event); // prints the sentence with hour as well 
+    // print(event.steps); // prints only the number
+    print(_steps); // prints only the number of steps
+     
+    setState(() {
+      _steps = event.steps;
+      }
+    );
+  }
+
+  void onStepCountError(error) { //Currently I am not using the error messages
+    print('onStepCountError: $error');
+    setState(() {
+      // _steps = 'Step Count not available'; // In case it's not working/no permission etc. it displays this message
+    });
+  }
+
+Future<bool> _checkActivityRecognitionPermission() async {
+    bool granted = await Permission.activityRecognition.isGranted; // Checks whether permission was given by user and if not then requests it
+    if (!granted) {
+      granted = await Permission.activityRecognition.request() == PermissionStatus.granted;
+    }
+    return granted;
+  }
+
+  Future<void> initPlatformState() async {
+    bool granted = await _checkActivityRecognitionPermission();
+    if (!granted) {
+      print('We didn’t receive permission'); // tell user, the app will not work
+      return;
+    }
+    _stepCountStream = Pedometer.stepCountStream; // If permission granted then listen for steps
+    _stepCountStream.listen(onStepCount).onError(onStepCountError);
+
+    if (!mounted) return;
+  }
+
   // UI design
   @override
   Widget build(BuildContext context) {
@@ -72,48 +121,73 @@ class _MyPhysicalActivityState extends State<MyPhysicalActivity> {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Space the images evenly
                           
                           children: [
-                          ClipRRect( 
-                            borderRadius: BorderRadius.circular(20.0),
-                            child: Image.asset(
-                              "assets/200w.gif",
-                              height: 200,
-                              width: 150,
-                              fit: BoxFit.cover,
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: ClipRRect( 
+                              borderRadius: BorderRadius.circular(20.0),
+                              child: Image.asset(
+                                "assets/title2.jpg",
+                                height: 200,
+                                width: 150,
+                                fit: BoxFit.cover,
+                            ),
+                                                    ),
+                          ),      
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: ClipRRect( 
+                              borderRadius: BorderRadius.circular(20.0),
+                              child: Image.asset(
+                                "assets/title3.jpg",
+                                height: 200,
+                                width: 150,
+                                fit: BoxFit.cover,
+                            ),
+                                                    ),
                           ),
-                        ),      
-                          ClipRRect( 
-                            borderRadius: BorderRadius.circular(20.0),
-                            child: Image.asset(
-                              "assets/200w.gif",
-                              height: 200,
-                              width: 150,
-                              fit: BoxFit.cover,
-                          ),
-                        ),
-                          ClipRRect( 
-                            borderRadius: BorderRadius.circular(20.0),
-                            child: Image.asset(
-                              "assets/200w.gif",
-                              height: 200,
-                              width: 150,
-                              fit: BoxFit.cover,
-                          ),
-                        ),   
-                          ClipRRect( 
-                            borderRadius: BorderRadius.circular(20.0),
-                            child: Image.asset(
-                              "assets/200w.gif",
-                              height: 200,
-                              width: 150,
-                              fit: BoxFit.cover,
-                          ),
-                        ),                  
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: ClipRRect( 
+                              borderRadius: BorderRadius.circular(20.0),
+                              child: Image.asset(
+                                "assets/title4.jpg",
+                                height: 200,
+                                width: 150,
+                                fit: BoxFit.cover,
+                            ),
+                                                    ),
+                          ),   
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: ClipRRect( 
+                              borderRadius: BorderRadius.circular(20.0),
+                              child: Image.asset(
+                                "assets/title5.jpg",
+                                height: 200,
+                                width: 150,
+                                fit: BoxFit.cover,
+                            ),
+                                                    ),
+                          ),                  
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: ClipRRect( 
+                              borderRadius: BorderRadius.circular(20.0),
+                              child: Image.asset(
+                                "assets/title1.avif",
+                                height: 200,
+                                width: 150,
+                                fit: BoxFit.cover,
+                            ),
+                                                    ),
+                          ),                  
                                         ],),
                       ),
                     
                   ),
 
                   SizedBox(height: 100,),
+                  Text('$_steps for testing'),
 
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
