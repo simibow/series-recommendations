@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 
 // This widget uses the package to create a wheel with different titles from this package https://pub.dev/packages/flutter_fortune_wheel
@@ -14,6 +15,8 @@ class MyWheel extends StatefulWidget {
 }
 
 class _MyWheelState extends State<MyWheel> {
+  late AudioPlayer _audioPlayer;
+
   StreamController<int> selected = StreamController<int>();
   List<String> items = [ // Need to add API instead of this after
     'Eat, Pray Love',
@@ -26,10 +29,22 @@ class _MyWheelState extends State<MyWheel> {
     'Someone like you',
   ];
 
+    @override
+    void initState() {
+    super.initState();
+    _audioPlayer = AudioPlayer();
+  }
+
   @override
   void dispose() {
     selected.close();
+    _audioPlayer.dispose();
     super.dispose();
+  }
+
+  Future<void> _playSpinSound() async {
+    await _audioPlayer.setSource(AssetSource('sound.mp3'));
+    await _audioPlayer.resume();
   }
 
   // UI design
@@ -50,7 +65,7 @@ class _MyWheelState extends State<MyWheel> {
               // Start spinning the wheel
               int selectedIndex = Fortune.randomInt(0, items.length); //Generate random number between 0 and the amount of movies we have
               selected.add(selectedIndex); // It will rotate to arrive at the index we provided here
-
+             _playSpinSound();
               // After a delay, navigate to the ResultPage with the selected title (to not display before it's done turning)
               Future.delayed(Duration(seconds: 6), () {
                 Navigator.push(
