@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "636229689925",
+    "project_id": "movie-recommendations-e8b16",
+    "storage_bucket": "movie-recommendations-e8b16.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:636229689925:android:d650f157405360dbe5792c",
+        "android_client_info": {
+          "package_name": "com.media4.seriesapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtF9c_vT6iPZTDNwTNRMAp1tSmzT7G2M0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
