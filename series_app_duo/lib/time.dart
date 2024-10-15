@@ -426,6 +426,8 @@ void checkHourTimer() {
   }
 }
 
+// The popup window that shows up when the night time condition is met
+
 class WindowGettingDark extends StatelessWidget {
   const WindowGettingDark({super.key});
 
@@ -573,7 +575,7 @@ class WindowGettingDark extends StatelessWidget {
     );
   }
 }
-
+//UI element to add movies/series to watched list
 class addToWatchList extends StatelessWidget {
   const addToWatchList({super.key});
 
@@ -610,7 +612,85 @@ class addToWatchList extends StatelessWidget {
 
                     Text('Add to "have watched"', style: TextStyle(fontWeight: FontWeight.bold,
                     color:Colors.black,
-                    fontSize: 18),)                
+                    fontSize: 18),),
+
+                    Expanded( // To be able to use listview u must use expanded
+                      child: ListView(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(15.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Color(0xFFEEEFED)
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Image.asset("assets/title8.png",
+                                    height: 100,
+                                    width: 100,),
+                                  ),
+                            
+                                  Column(
+                                    children: [
+                                      Text('Mean Girls', style: TextStyle(fontWeight: FontWeight.bold),),
+                                      Text('2004')
+                                    ],
+                                  ),
+                            
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle, 
+                                      color: Colors.white,
+                          
+                                    ),
+                                    
+                                    child: IconButton(onPressed: (){}, icon: Icon(Icons.add_rounded,)))
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          Padding(
+                            padding: const EdgeInsets.all(15.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Color(0xFFEEEFED)
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Image.asset("assets/title6.jpg",
+                                    height: 100,
+                                    width: 100,),
+                                  ),
+                            
+                                  Column(
+                                    children: [
+                                      Text('Mamma Mia', style: TextStyle(fontWeight: FontWeight.bold),),
+                                      Text('2008')
+                                    ],
+                                  ),
+                            
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle, 
+                                      color: Colors.white,
+                          
+                                    ),
+                                    
+                                    child: IconButton(onPressed: (){}, icon: Icon(Icons.add_rounded,)))
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
           ],)
         ),
       ),
