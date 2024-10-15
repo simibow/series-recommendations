@@ -1,4 +1,4 @@
-package com.example.series_app_duo
+package com.media4.seriesapp
 
 import io.flutter.embedding.android.FlutterActivity
 
