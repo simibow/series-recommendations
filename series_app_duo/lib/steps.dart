@@ -40,7 +40,7 @@ class _MyPhysicalActivityState extends State<MyPhysicalActivity> {
       _steps = event.steps;
       
       
-      // assessActivity(); TEST
+      assessActivity(); //TEST
 
 
       if (_currentDay.day != DateTime.now().day) {
