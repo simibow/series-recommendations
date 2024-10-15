@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
-import 'package:pedometer/pedometer.dart';
-import 'package:permission_handler/permission_handler.dart';
+
 
 
 // This widget will display if it's evening to reccommend more relaxing/evening movies.
@@ -390,6 +389,26 @@ void checkHourTimer() {
                             ),
                           ),
                         ),
+// Open the add to watch list 
+                        ElevatedButton(onPressed: () {
+                          // Navigate to the addToWatchList widget
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => addToWatchList()),
+                          );
+                        }, 
+                        style: ElevatedButton.styleFrom(
+                        side: BorderSide(color: Colors.black, width: 0.5),
+                        backgroundColor: Color(0xFF3B4AEE),
+                        elevation: 4
+                      ),
+                        child: Text('Add to watched', 
+                        
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w300
+                        ),))
                       ],
                     )
                   ]
@@ -555,3 +574,46 @@ class WindowGettingDark extends StatelessWidget {
   }
 }
 
+class addToWatchList extends StatelessWidget {
+  const addToWatchList({super.key});
+
+ @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+              child: 
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Title, genre, actor..',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(),
+                          fillColor: Colors.white,
+                          filled: true,
+                        ),
+                        onChanged: (text) {
+                          print('Entered value: $text');
+                        },
+                      ),
+                    ),
+
+                    Text('Add to "have watched"', style: TextStyle(fontWeight: FontWeight.bold,
+                    color:Colors.black,
+                    fontSize: 18),)                
+          ],)
+        ),
+      ),
+    );
+  }
+}
