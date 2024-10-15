@@ -51,7 +51,7 @@ void checkHourTimer() {
     super.dispose();
   }
 
-  // UI design
+  // UI design of the homepage
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -64,22 +64,170 @@ void checkHourTimer() {
               end: Alignment.bottomCenter,
             ),
           ),
-              child: 
-                Column(
+          child: Column(
+            children: [
+              // Top Container
+              Container(
+                
+                height: 150,
+                width: MediaQuery.of(context).size.width,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(30), // Rounded bottom left corner
+                    bottomRight: Radius.circular(30), // Rounded bottom right corner
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26, 
+                      offset: Offset(0, 3), 
+                      blurRadius: 10, // Shadow blur effect
+                      spreadRadius: 1, 
+                    ),
+                  ],
+                ),
+                child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center, // Centers the texts inside the Column
+
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top:40.0,),
-                      child: Text('HOMESCREEN',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 24,
-                        
-                      ),),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(50.0),
+                          child: Image.asset(
+                            "assets/random.avif",
+                            width: 100,
+                            height: 100,
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center, // Centers the texts inside the Column
+                          children: [
+                            Text(
+                              'John',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                                fontSize: 20,
+                              ),
+                            ),
+                            Text(
+                              '@johnhotcool',
+                              style: TextStyle(
+                                color: Colors.black54,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 30), 
+
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    ElevatedButton(
+                      
+                      style: ElevatedButton.styleFrom(
+                        side: BorderSide(color: Colors.black, width: 0.5),
+                        backgroundColor: Color(0xFFFFFCA1),
+                        elevation: 4
+                      ),
+                      onPressed: () {
+                      },
+                      child: Text('All Content', style: TextStyle(color: Colors.black, fontSize: 20),),
+                    ),
+                    SizedBox(height: 30), 
+
+                  ],
+                ),
+              ),
+
+              // Expanded widget to take remaining space
+            Expanded(
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      
+                      SizedBox(height: 10), 
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+              Container(
+                height: 380,
+                width: MediaQuery.of(context).size.width,
+                decoration: BoxDecoration(
+                  color: Color(0XFF3B4AEE).withOpacity(0.3),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(60), // Rounded bottom left corner
+                    topRight: Radius.circular(60), // Rounded bottom right corner
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0XFF3B4AEE).withOpacity(0.6), 
+                      offset: Offset(3, 5), 
+                      blurRadius: 3, // Shadow blur effect
+                      spreadRadius: 15, 
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(onPressed: (){}, child: 
+                          Text('Decide what to watch',
+                          style: TextStyle(color: Colors.white,
+                          fontSize: 18),
+                          )),
+                        TextButton(onPressed: (){}, child: 
+                          Text('Watched',
+                          style: TextStyle(color: Colors.white,
+                          fontSize: 18),
+                          ))
+                      ],
                     ),
 
-                  
-          ],)
+                    Container(
+                      child: Row(
+                        children: [
+                          Column(
+                            children: [
+                              Text('Recommendation Test'),
+                              Text('Let [character/assistant name] help you decide what to watch next!')
+                            ],
+                          )
+                        ],
+                      ),
+                    )
+
+                    
+                  ],
+                ),
+              ),
+
+
+            ],
+          ),
         ),
       ),
     );
