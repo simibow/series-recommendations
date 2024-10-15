@@ -4,6 +4,7 @@ import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:vibration/vibration.dart';
+import 'package:confetti/confetti.dart';
 
 
 // This widget uses the package to create a wheel with different titles from this package https://pub.dev/packages/flutter_fortune_wheel
@@ -17,6 +18,7 @@ class MyWheel extends StatefulWidget {
 
 class _MyWheelState extends State<MyWheel> {
   late AudioPlayer _audioPlayer;
+  final _controllerConfetti = ConfettiController(duration: const Duration(seconds: 5)); // Set the duration of the confetti
 
   StreamController<int> selected = StreamController<int>();
   List<String> items = [ // Need to add API instead of this after
@@ -40,6 +42,7 @@ class _MyWheelState extends State<MyWheel> {
   void dispose() {
     selected.close();
     _audioPlayer.dispose();
+    _controllerConfetti.dispose();
     super.dispose();
   }
 
@@ -78,7 +81,6 @@ class _MyWheelState extends State<MyWheel> {
         300,
         400
         ]);
-
     
   }
 
@@ -107,7 +109,8 @@ class _MyWheelState extends State<MyWheel> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => WheelResult(title: items[selectedIndex]), // Pass the selected title and open new result page
+                    builder: (context) => WheelResult(title: items[selectedIndex], confettiController: _controllerConfetti), // Pass the selected title and open new result page
+
                   ),
                 );
               });
@@ -197,10 +200,22 @@ class _MyWheelState extends State<MyWheel> {
 }
 
 // The result of which movie was chosen in the Spin the wheel game
-class WheelResult extends StatelessWidget {
-  final String title; // Title of the selected movie
+class WheelResult extends StatefulWidget {
+  final String title;
+  final ConfettiController confettiController; 
 
-  const WheelResult({Key? key, required this.title}) : super(key: key); // Need the title selected from previous page
+  const WheelResult({Key? key, required this.title, required this.confettiController}) : super(key: key); // Pass the title and the confetti
+  @override
+  State<WheelResult> createState() => _WheelResultState();
+
+}
+
+class _WheelResultState extends State<WheelResult> {
+ @override
+  void initState() {
+    super.initState();
+    widget.confettiController.play(); // Play confetti when the page opens
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -226,6 +241,14 @@ class WheelResult extends StatelessWidget {
               },
               child: Column(
                 children: [
+                   // Add the ConfettiWidget to display confetti
+                  ConfettiWidget(
+                    confettiController: widget.confettiController,
+                    blastDirectionality: BlastDirectionality.explosive,
+                    shouldLoop: false, // Ensure it only plays once
+                    colors: const [Colors.yellow, Colors.deepOrange, Colors.blue, Colors.deepPurple, Colors.purple], // Add your desired colors
+                  ),
+
                   Padding(
                     padding: const EdgeInsets.only(left:20.0, right: 20.0, top: 40.0, bottom: 14.0),
                     child: Center(
@@ -241,7 +264,7 @@ class WheelResult extends StatelessWidget {
                   ),
 
                   Center(
-                    child: Text('"$title"', // Display the selected title from the previous page
+                    child: Text('"${widget.title}"', // Display the selected title from the previous page
                     textAlign: TextAlign.center,
                     style: TextStyle
                     (fontWeight:FontWeight.w600,
