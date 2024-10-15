@@ -19,6 +19,8 @@ class _MyTimeOfDayState extends State<MyTimeOfDay> {
 
   Timer? _timer;
   bool _hasNavigated = false; // Flag to track if we've already navigated
+  bool _isColumn1Visible = false; // To track the visibility of the column
+  bool _Column2 = false; // To track if the other column should be shown
 
 void checkHour() {
   DateTime now = DateTime.now(); // Define the current time
@@ -49,6 +51,22 @@ void checkHourTimer() {
   void dispose() {
     _timer?.cancel(); // Cancel the timer when the widget is disposed
     super.dispose();
+  }
+
+   // Function to toggle the visibility of the column
+  void _toggleColumnVisibility() {
+    setState(() {
+      _isColumn1Visible = !_isColumn1Visible;
+      _Column2 = false; // Hide the other column
+    });
+  }
+
+  // Function to show the image column
+  void _showOtherColumn() {
+    setState(() {
+      _Column2 = true;
+      _isColumn1Visible = false; // Hide the previous column
+    });
   }
 
   // UI design of the homepage
@@ -91,7 +109,7 @@ void checkHourTimer() {
                   ],
                 ),
                 child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center, // Centers the texts inside the Column
+                  mainAxisAlignment: MainAxisAlignment.center, // Centers the texts inside the Column
 
                   children: [
                     Row(
@@ -194,33 +212,176 @@ void checkHourTimer() {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        TextButton(onPressed: (){}, child: 
-                          Text('Decide what to watch',
-                          style: TextStyle(color: Colors.white,
-                          fontSize: 18),
+                        TextButton(onPressed: _toggleColumnVisibility,
+                                         
+                        child: 
+                          Opacity(
+                            opacity: _isColumn1Visible ? 1.0 : 0.5, // Full opacity if column 1 is visible, else 0.5
+                            child: Text('Decide what\n to watch',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.white,
+                            fontSize: 18,
+                            ),
+                            ),
                           )),
-                        TextButton(onPressed: (){}, child: 
-                          Text('Watched',
-                          style: TextStyle(color: Colors.white,
-                          fontSize: 18),
-                          ))
+                        Opacity(
+                          opacity: _Column2 ? 1.0 : 0.5, // Full opacity if column 2 is visible, else 0.5
+                          child: TextButton(onPressed: _showOtherColumn
+                          , child: 
+                            Text('Watched',
+                            style: TextStyle(color: Colors.white,
+                            fontSize: 18),
+                            )),
+                        )
                       ],
                     ),
 
-                    Container(
-                      child: Row(
-                        children: [
-                          Column(
-                            children: [
-                              Text('Recommendation Test'),
-                              Text('Let [character/assistant name] help you decide what to watch next!')
-                            ],
-                          )
-                        ],
-                      ),
-                    )
-
+                  if (_isColumn1Visible) ... [
+                    Column(
                     
+                      children: [
+                        GestureDetector(
+                          onTap: (){}, // The opening of page functionality will be here
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Color(0xFFDEECFB),
+                                borderRadius: BorderRadius.circular(10), // Set the border radius here
+                              ),
+                              height: 100,
+                              
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  mainAxisAlignment:MainAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      flex:8,
+                                      child: Column(
+                                        children: [
+                                          Text('Recommendation Test', style: TextStyle(fontWeight: FontWeight.bold),),
+                                          Text('Let [character/assistant name] help you decide what to watch next!')
+                                        ],
+                                      ),
+                                    ),
+                                                        
+                                    Expanded(
+                                      flex:2,
+                                      child: Icon(Icons.face_2_outlined)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        
+                        GestureDetector(
+                          onTap: (){}, // The opening of page functionality will be here
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Color(0xFFDEECFB),
+                                borderRadius: BorderRadius.circular(10), // Set the border radius here
+                              ),
+                              height: 100,
+                              
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  mainAxisAlignment:MainAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      flex:8,
+                                      child: Column(
+                                        children: [
+                                          Text('Spin the wheel', style: TextStyle(fontWeight: FontWeight.bold),),
+                                          Text('Feeling experimental? Let luck decide for you!')
+                                        ],
+                                      ),
+                                    ),
+                                                        
+                                    Expanded(
+                                      flex:2,
+                                    child: Icon(Icons.face_2_outlined)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+
+                  if (_Column2) ... [
+                    Column(
+                      children: [
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: ClipRRect( 
+                                        borderRadius: BorderRadius.circular(20.0),
+                                        child: Image.asset(
+                                          "assets/title2.jpg",
+                                          height: 180,
+                                          width: 90,
+                                          fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right:8.0),
+                                  child: ClipRRect( 
+                                        borderRadius: BorderRadius.circular(20.0),
+                                        child: Image.asset(
+                                          "assets/title3.jpg",
+                                          height: 180,
+                                          width: 90,
+                                          fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: ClipRRect( 
+                                        borderRadius: BorderRadius.circular(20.0),
+                                        child: Image.asset(
+                                          "assets/title6.jpg",
+                                          height: 180,
+                                          width: 90,
+                                          fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: ClipRRect( 
+                                        borderRadius: BorderRadius.circular(20.0),
+                                        child: Image.asset(
+                                          "assets/title7.jpg",
+                                          height: 180,
+                                          width: 90,
+                                          fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  ]
+
                   ],
                 ),
               ),
