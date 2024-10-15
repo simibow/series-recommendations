@@ -3,6 +3,7 @@ import 'dart:async';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:vibration/vibration.dart';
 
 
 // This widget uses the package to create a wheel with different titles from this package https://pub.dev/packages/flutter_fortune_wheel
@@ -47,6 +48,40 @@ class _MyWheelState extends State<MyWheel> {
     await _audioPlayer.resume();
   }
 
+   Future<void> _vibrate() async {
+    // Check if the device can vibrate
+   
+      Vibration.vibrate(duration: 2000, pattern: [ // Simulate some pattern for the spinning
+        50, // Vibrate for 50 ms
+        50, // Vibrate for 50 ms
+        100,
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Vibrate for 100 ms
+        100, // Wait for 100 ms
+        150, // Vibrate for 150 ms
+        150, // Vibrate for 150 ms
+        150, // Vibrate for 150 ms
+        150, // Vibrate for 150 ms
+        150, // Vibrate for 150 ms
+        200, 
+        200, 
+        200, 
+        200, 
+        300,
+        300,
+        300,
+        400
+        ]);
+
+    
+  }
+
   // UI design
   @override
   Widget build(BuildContext context) {
@@ -66,6 +101,7 @@ class _MyWheelState extends State<MyWheel> {
               int selectedIndex = Fortune.randomInt(0, items.length); //Generate random number between 0 and the amount of movies we have
               selected.add(selectedIndex); // It will rotate to arrive at the index we provided here
              _playSpinSound();
+             _vibrate();
               // After a delay, navigate to the ResultPage with the selected title (to not display before it's done turning)
               Future.delayed(Duration(seconds: 6), () {
                 Navigator.push(
