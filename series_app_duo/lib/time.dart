@@ -115,12 +115,23 @@ void checkHourTimer() {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(50.0),
-                          child: Image.asset(
-                            "assets/random.avif",
-                            width: 100,
-                            height: 100,
+                        Container(
+                          height: 100,
+                          width: 100,
+                          
+                          decoration: BoxDecoration(
+                             border: Border.all(color: Colors.black, width: 1), 
+                              borderRadius: BorderRadius.circular(50.0), 
+                          ), 
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(50.0),
+                            
+                            child: Image.asset(
+                              "assets/random.avif",
+                              width: 100,
+                              height: 100,
+                              
+                            ),
                           ),
                         ),
                         Column(
@@ -236,6 +247,7 @@ void checkHourTimer() {
                       ],
                     ),
 
+// If visible then display it
                   if (_isColumn1Visible) ... [
                     Column(
                     
