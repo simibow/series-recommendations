@@ -23,7 +23,7 @@ class _MyTimeOfDayState extends State<MyTimeOfDay> {
 void checkHour() {
   DateTime now = DateTime.now(); // Define the current time
 
-  if (now.hour >= 8 && !_hasNavigated) { // If the hour is 19 or later and we aren't in the page
+  if (now.hour >= 19 && !_hasNavigated) { // If the hour is 19 or later and we aren't in the page
     _hasNavigated = true;
       // Display the new window if it is after 19:00
       Navigator.push(
