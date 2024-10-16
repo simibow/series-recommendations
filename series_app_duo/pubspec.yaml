@@ -78,6 +78,7 @@ flutter:
     - assets/title10.jpg
     - assets/random.avif
     - assets/Mamma.jpeg
+    - assets/netflix.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

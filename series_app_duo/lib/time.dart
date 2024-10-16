@@ -795,23 +795,30 @@ class MoviePage extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
                         child: Text('Mamma Mia', style: TextStyle(
                           fontSize: 30,
-                          fontWeight: FontWeight.bold
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF3B4AEE)
                         ),),
                       ), //title
           
                       Image.asset("assets/Mamma.jpeg",
-                      height: 200,
+                      height: 180,
                       width: MediaQuery.of(context).size.width,), //space for trailer
           
                       Padding(
-                        padding: const EdgeInsets.only(top:10.0, bottom: 10.0),
+                        padding: const EdgeInsets.only(top:15.0, bottom: 10.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                          Text('Watched'),  // trigger watched vs not watched
-                          Text('Not Watched'),
+                          Text('Watched', style: TextStyle(
+                            color: Color(0xFF3B4AEE).withOpacity(0.3), // By default its not watched
+                            fontWeight: FontWeight.w700
+                          ),),  // trigger watched vs not watched
+                          Text('Not Watched', style: TextStyle(
+                            color: Color(0xFF3B4AEE),
+                            fontWeight: FontWeight.w700
+                          ),),
                         ],
-                                            ),
+                       ),
                       ),
           
                     Padding(
@@ -825,9 +832,14 @@ class MoviePage extends StatelessWidget {
                       child: Row( 
                         mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                          Text('Where to watch?'),
-                          Icon(Icons.stream),
-                          Icon(Icons.stream),
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: Text('Where to watch?', style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16
+                            ),),
+                          ),
+                          Image.asset("assets/netflix.png", width: 20, height: 20,)
                                 
                         ],),
                     ),
@@ -837,9 +849,22 @@ class MoviePage extends StatelessWidget {
                       child: Row( 
                         mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                          Text('Rating'),
-                          Icon(Icons.stream),
-                          Icon(Icons.stream),
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: Text('Rating', style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16
+                            ),),
+                          ),
+
+                          Container(
+                            
+                            width: 30,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(3),
+                              color: Color(0xFFFFFCA1)
+                            ),
+                            child: Center(child: Text('8.3')))
                                 
                         ],),
                     ),
@@ -849,9 +874,36 @@ class MoviePage extends StatelessWidget {
                       child: Row( 
                         mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                          Text('Genres'),
-                          Icon(Icons.stream),
-                          Icon(Icons.stream),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: Text('Genres', style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16
+                            ),),
+                          ),
+
+                          Padding(
+                            padding: const EdgeInsets.only(right:8.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(3),
+                                color: Color(0xFFFFFCA1)
+                              ),
+                              child: Center(child: Padding(
+                                padding: const EdgeInsets.all(3.0),
+                                child: Text('Musical'),
+                              ))),
+                          ),
+
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(3),
+                              color: Color(0xFFFFFCA1)
+                            ),
+                            child: Center(child: Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: Text('Feel good'),
+                            ))),
                                 
                         ],),
                     ),
@@ -873,10 +925,18 @@ class MoviePage extends StatelessWidget {
                         ),
                       ],),
           
-                      Text('Reviews'),
+                      Text('Reviews', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        
+                      ),),
           
           
-                      Text('More like this'),
+                      Text('More like this', style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16
+                      ),),
           
                       Padding(
                         padding: const EdgeInsets.all(15.0),
