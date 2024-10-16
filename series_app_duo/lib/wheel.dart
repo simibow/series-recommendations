@@ -261,6 +261,7 @@ class _MyWheelState extends State<MyWheel> {
                       ),
                       child: FortuneWheel( // Styling of the fortune wheel
                         selected: selected.stream,
+                        animateFirst: false, // Needed to prevent from spinning at the app refresh
                         styleStrategy: UniformStyleStrategy(
                           color: Color(0xFFEEE83F),
                           borderColor: Colors.white,
