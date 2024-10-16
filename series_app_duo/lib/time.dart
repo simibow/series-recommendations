@@ -3,8 +3,6 @@ import 'dart:async';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 
-
-
 // This widget will display if it's evening to reccommend more relaxing/evening movies.
 
 class MyTimeOfDay extends StatefulWidget {
@@ -44,6 +42,8 @@ void checkHourTimer() {
   void initState() {
     super.initState();
     checkHourTimer();
+      _isColumn1Visible = true;  // Make the column visible by default
+
   }
 
   @override
@@ -597,6 +597,7 @@ class addToWatchList extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: TextField(
+                        
                         decoration: InputDecoration(
                           hintText: 'Title, genre, actor..',
                           prefixIcon: Icon(Icons.search),
@@ -640,14 +641,17 @@ class addToWatchList extends StatelessWidget {
                                     ],
                                   ),
                             
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle, 
-                                      color: Colors.white,
-                          
-                                    ),
-                                    
-                                    child: IconButton(onPressed: (){}, icon: Icon(Icons.add_rounded,)))
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle, 
+                                        color: Colors.white,
+                                                              
+                                      ),
+                                      
+                                      child: IconButton(onPressed: (){}, icon: Icon(Icons.add_rounded,))),
+                                  )
                                 ],
                               ),
                             ),
@@ -676,14 +680,17 @@ class addToWatchList extends StatelessWidget {
                                     ],
                                   ),
                             
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle, 
-                                      color: Colors.white,
-                          
-                                    ),
-                                    
-                                    child: IconButton(onPressed: (){}, icon: Icon(Icons.add_rounded,)))
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle, 
+                                        color: Colors.white,
+                                                              
+                                      ),
+                                      
+                                      child: IconButton(onPressed: (){}, icon: Icon(Icons.add_rounded,))),
+                                  )
                                 ],
                               ),
                             ),
