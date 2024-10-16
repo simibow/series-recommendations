@@ -339,51 +339,75 @@ void checkHourTimer() {
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8.0),
-                                  child: ClipRRect( 
-                                        borderRadius: BorderRadius.circular(20.0),
-                                        child: Image.asset(
-                                          "assets/title2.jpg",
-                                          height: 180,
-                                          width: 90,
-                                          fit: BoxFit.cover,
+                                  child: Material(
+                                     elevation: 10,
+                                    borderRadius: BorderRadius.circular(20.0), // Match the ClipRRect's border radius
+                                    child: ClipRRect( 
+                                          borderRadius: BorderRadius.circular(20.0),
+                                          child: Image.asset(
+                                            "assets/title2.jpg",
+                                            height: 180,
+                                            width: 90,
+                                            fit: BoxFit.cover,
+                                        ),
                                       ),
-                                    ),
+                                  ),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(right:8.0),
-                                  child: ClipRRect( 
-                                        borderRadius: BorderRadius.circular(20.0),
-                                        child: Image.asset(
-                                          "assets/title3.jpg",
-                                          height: 180,
-                                          width: 90,
-                                          fit: BoxFit.cover,
+                                  child: Material(
+                                    elevation: 10,
+                                    borderRadius: BorderRadius.circular(20.0), // Match the ClipRRect's border radius
+                                    child: ClipRRect( 
+                                          borderRadius: BorderRadius.circular(20.0),
+                                          child: Image.asset(
+                                            "assets/title3.jpg",
+                                            height: 180,
+                                            width: 90,
+                                            fit: BoxFit.cover,
+                                        ),
                                       ),
-                                    ),
+                                  ),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8.0),
-                                  child: ClipRRect( 
-                                        borderRadius: BorderRadius.circular(20.0),
-                                        child: Image.asset(
-                                          "assets/title6.jpg",
-                                          height: 180,
-                                          width: 90,
-                                          fit: BoxFit.cover,
-                                      ),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (context) => MoviePage()), 
+                                        );
+                                      },
+                                    child: Material(
+                                       elevation: 10,
+                                      borderRadius: BorderRadius.circular(20.0), // Match the ClipRRect's border radius
+                                      child: ClipRRect( 
+                                            borderRadius: BorderRadius.circular(20.0),
+                                            child: Image.asset(
+                                              "assets/title6.jpg",
+                                              height: 180,
+                                              width: 90,
+                                              fit: BoxFit.cover,
+                                          ),
+                                        ),
                                     ),
+                                  ),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8.0),
-                                  child: ClipRRect( 
-                                        borderRadius: BorderRadius.circular(20.0),
-                                        child: Image.asset(
-                                          "assets/title7.jpg",
-                                          height: 180,
-                                          width: 90,
-                                          fit: BoxFit.cover,
+                                  child: Material(
+                                     elevation: 10,
+                                    borderRadius: BorderRadius.circular(20.0), // Match the ClipRRect's border radius
+                                    child: ClipRRect( 
+                                          borderRadius: BorderRadius.circular(20.0),
+                                          child: Image.asset(
+                                            "assets/title7.jpg",
+                                            height: 180,
+                                            width: 90,
+                                            fit: BoxFit.cover,
+                                        ),
                                       ),
-                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -666,11 +690,19 @@ class addToWatchList extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Image.asset("assets/title6.jpg",
-                                    height: 100,
-                                    width: 100,),
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (context) => MoviePage()), 
+                                      );
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Image.asset("assets/title6.jpg",
+                                      height: 100,
+                                      width: 100,),
+                                    ),
                                   ),
                             
                                   Column(
@@ -699,6 +731,183 @@ class addToWatchList extends StatelessWidget {
                       ),
                     )
           ],)
+        ),
+      ),
+    );
+  }
+}
+
+//UI of the single movie page
+class MoviePage extends StatelessWidget {
+  const MoviePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            child: 
+              Column(
+                children: [
+          
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Color(0xFFFFFCA1),
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [ BoxShadow( 
+                          color: Colors.black26, 
+                          offset: Offset(0, 3), 
+                          blurRadius: 10, // Shadow blur effect
+                          spreadRadius: 1,) 
+                        ]
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(18.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                        
+                             Icon(Icons.face_2_outlined),
+                                          
+                            Text('I think you will love this one!',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold
+                            ),),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+          
+                  Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
+                        child: Text('Mamma Mia', style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold
+                        ),),
+                      ), //title
+          
+                      Image.asset("assets/Mamma.jpeg",
+                      height: 200,
+                      width: MediaQuery.of(context).size.width,), //space for trailer
+          
+                      Padding(
+                        padding: const EdgeInsets.only(top:10.0, bottom: 10.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                          Text('Watched'),  // trigger watched vs not watched
+                          Text('Not Watched'),
+                        ],
+                                            ),
+                      ),
+          
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text('Donna, an independent hotelier, is preparing for her daughters wedding with the help of two old friends.',
+                      textAlign: TextAlign.justify,),
+                    ),
+                    
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row( 
+                        mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                          Text('Where to watch?'),
+                          Icon(Icons.stream),
+                          Icon(Icons.stream),
+                                
+                        ],),
+                    ),
+          
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row( 
+                        mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                          Text('Rating'),
+                          Icon(Icons.stream),
+                          Icon(Icons.stream),
+                                
+                        ],),
+                    ),
+          
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row( 
+                        mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                          Text('Genres'),
+                          Icon(Icons.stream),
+                          Icon(Icons.stream),
+                                
+                        ],),
+                    ),
+          
+                    Row( 
+                      mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(Icons.favorite_outline), 
+                        ),
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(Icons.add_circle), 
+                        ),
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(Icons.share), 
+                        ),
+                      ],),
+          
+                      Text('Reviews'),
+          
+          
+                      Text('More like this'),
+          
+                      Padding(
+                        padding: const EdgeInsets.all(15.0),
+                        child: Row(children: [
+                          Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: Material(
+                                  elevation: 10,
+                                borderRadius: BorderRadius.circular(20.0), // Match the ClipRRect's border radius
+                                child: ClipRRect( 
+                                      borderRadius: BorderRadius.circular(20.0),
+                                      child: Image.asset(
+                                        "assets/title8.png",
+                                        height: 180,
+                                        width: 90,
+                                        fit: BoxFit.cover,
+                                    ),
+                                  ),
+                              ),
+                            ),
+                        ],),
+                      )
+                    ],
+          
+          
+                  )
+                  
+          
+                      
+            ],)
+          ),
         ),
       ),
     );
