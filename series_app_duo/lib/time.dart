@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'dart:async';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
@@ -981,30 +984,68 @@ class _MoviePageState extends State<MoviePage> {
                         
                       ),),
 
-                      Padding(
-                        padding: const EdgeInsets.all(15.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Color(0xFFDEECFB),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all( 
-                              color: Colors.black, 
-                              width: 1,
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(15.0),
+                              child: Container(
+                                width: 300,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFDEECFB),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all( 
+                                    color: Colors.black, 
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text('48holly_mo', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                                          
+                                      Text('This movie changed my life. I got so moved by the amazing story that I left the job I hated! YOLO ')
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text('USERNAME', style: TextStyle(fontWeight: FontWeight.bold),)),
-                                                    
-                                Text('This movie changed my life. I got so moved by the amazing story that I left the job I hated! YOLO ')
-                              ],
+                            
+                            Padding(
+                              padding: const EdgeInsets.all(15.0),
+                              child: Container(
+                                width: 300,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFDEECFB),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all( 
+                                    color: Colors.black, 
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text('grandeMovieFan', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                                          
+                                      Text('Absolutely love this movie, you have to see it!!!! <3')
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
           
