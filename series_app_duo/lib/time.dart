@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'dart:async';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 // This widget will display if it's evening to reccommend more relaxing/evening movies.
 
@@ -778,6 +779,26 @@ class MoviePage extends StatefulWidget {
 }
   bool isWatched = false; // Tracks if "Watched" is selected
 class _MoviePageState extends State<MoviePage> {
+  late YoutubePlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = YoutubePlayerController(
+      initialVideoId: '8RBNHdG35WY', // Trying to embedd the ID of the mamma mia trailer, can be populated with API after ?
+      flags: YoutubePlayerFlags(
+        autoPlay: false,
+        mute: false,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -837,9 +858,15 @@ class _MoviePageState extends State<MoviePage> {
                         ),),
                       ), //title
           
-                      Image.asset("assets/Mamma.jpeg",
-                      height: 180,
-                      width: MediaQuery.of(context).size.width,), //space for trailer
+                      // Image.asset("assets/Mamma.jpeg",
+                      // height: 180,
+                      // width: MediaQuery.of(context).size.width,), //space for trailer
+
+                      YoutubePlayer( //Embedded the 
+                        controller: _controller,
+                        showVideoProgressIndicator: true,
+                        width: MediaQuery.of(context).size.width,
+                      ),
           
                       Padding(
                         padding: const EdgeInsets.only(top:2.0, bottom: 2.0),
