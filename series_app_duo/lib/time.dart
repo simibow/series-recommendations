@@ -789,6 +789,8 @@ class _MoviePageState extends State<MoviePage> {
       flags: YoutubePlayerFlags(
         autoPlay: false,
         mute: false,
+        enableCaption: false,
+      
       ),
     );
   }
@@ -865,6 +867,11 @@ class _MoviePageState extends State<MoviePage> {
                       YoutubePlayer( //Embedded the 
                         controller: _controller,
                         showVideoProgressIndicator: true,
+                        progressIndicatorColor: Color(0xFF3B4AEE),
+                        progressColors: const ProgressBarColors(
+                          playedColor: Color(0xFFFFFCA1),
+                          handleColor: Color(0xFFFFFCA1),
+                        ),
                         width: MediaQuery.of(context).size.width,
                       ),
           
