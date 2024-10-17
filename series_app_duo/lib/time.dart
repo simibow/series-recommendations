@@ -329,14 +329,41 @@ void checkHourTimer() {
                   if (_Column2) ... [
                     Column(
                       children: [
+                        SizedBox(height: 25,), // Center the content a bit more
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Padding(
                             padding: const EdgeInsets.all(20.0),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
 
                               children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: SizedBox(
+                                    height: 190,
+                                    width: 90,
+                                    child: ElevatedButton(onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (context) => addToWatchList()),
+                                      );
+                                    }, 
+                                    style: ElevatedButton.styleFrom(
+                                      side: BorderSide(color: Colors.black, width: 0.5),
+                                      backgroundColor: Color(0xFF3B4AEE),
+                                      elevation: 10,
+                                       shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20.0), // Set the desired radius here
+                                    ),),
+                                      child: Text('+', 
+                                      style: TextStyle(
+                                        fontSize: 27,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold
+                                      ),)),
+                                    ),
+                                ),
+
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8.0),
                                   child: Material(
@@ -346,7 +373,7 @@ void checkHourTimer() {
                                           borderRadius: BorderRadius.circular(20.0),
                                           child: Image.asset(
                                             "assets/title2.jpg",
-                                            height: 180,
+                                            height: 190,
                                             width: 90,
                                             fit: BoxFit.cover,
                                         ),
@@ -362,7 +389,7 @@ void checkHourTimer() {
                                           borderRadius: BorderRadius.circular(20.0),
                                           child: Image.asset(
                                             "assets/title3.jpg",
-                                            height: 180,
+                                            height: 190,
                                             width: 90,
                                             fit: BoxFit.cover,
                                         ),
@@ -385,7 +412,7 @@ void checkHourTimer() {
                                             borderRadius: BorderRadius.circular(20.0),
                                             child: Image.asset(
                                               "assets/title6.jpg",
-                                              height: 180,
+                                              height: 190,
                                               width: 90,
                                               fit: BoxFit.cover,
                                           ),
@@ -402,7 +429,7 @@ void checkHourTimer() {
                                           borderRadius: BorderRadius.circular(20.0),
                                           child: Image.asset(
                                             "assets/title7.jpg",
-                                            height: 180,
+                                            height: 190,
                                             width: 90,
                                             fit: BoxFit.cover,
                                         ),
@@ -414,25 +441,26 @@ void checkHourTimer() {
                           ),
                         ),
 // Open the add to watch list 
-                        ElevatedButton(onPressed: () {
-                          // Navigate to the addToWatchList widget
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => addToWatchList()),
-                          );
-                        }, 
-                        style: ElevatedButton.styleFrom(
-                        side: BorderSide(color: Colors.black, width: 0.5),
-                        backgroundColor: Color(0xFF3B4AEE),
-                        elevation: 4
-                      ),
-                        child: Text('Add to watched', 
+                      //   ElevatedButton(onPressed: () {
+                      //     // Navigate to the addToWatchList widget
+                      //     Navigator.push(
+                      //       context,
+                      //       MaterialPageRoute(builder: (context) => addToWatchList()),
+                      //     );
+                      //   }, 
+                      //   style: ElevatedButton.styleFrom(
+                      //   side: BorderSide(color: Colors.black, width: 0.5),
+                      //   backgroundColor: Color(0xFF3B4AEE),
+                      //   elevation: 4
+                      // ),
+                      //   child: Text('Add to watched', 
                         
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w300
-                        ),))
+                      //   style: TextStyle(
+                      //     fontSize: 14,
+                      //     color: Colors.white,
+                      //     fontWeight: FontWeight.w300
+                      //   ),))
+
                       ],
                     )
                   ]
@@ -738,9 +766,15 @@ class addToWatchList extends StatelessWidget {
 }
 
 //UI of the single movie page
-class MoviePage extends StatelessWidget {
+class MoviePage extends StatefulWidget {
+  
   const MoviePage({super.key});
 
+  @override
+  State<MoviePage> createState() => _MoviePageState();
+}
+  bool isWatched = false; // Tracks if "Watched" is selected
+class _MoviePageState extends State<MoviePage> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -805,18 +839,33 @@ class MoviePage extends StatelessWidget {
                       width: MediaQuery.of(context).size.width,), //space for trailer
           
                       Padding(
-                        padding: const EdgeInsets.only(top:15.0, bottom: 10.0),
+                        padding: const EdgeInsets.only(top:2.0, bottom: 2.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                          Text('Watched', style: TextStyle(
-                            color: Color(0xFF3B4AEE).withOpacity(0.3), // By default its not watched
+
+                          TextButton(
+                            onPressed: (){
+                              setState(() {
+                                isWatched = true;
+                              });
+                            },
+                            child: Text('Watched', style: TextStyle(
+                            color: Color(0xFF3B4AEE).withOpacity(isWatched ? 1.0 : 0.3), // By default its not watched
                             fontWeight: FontWeight.w700
-                          ),),  // trigger watched vs not watched
-                          Text('Not Watched', style: TextStyle(
-                            color: Color(0xFF3B4AEE),
+                          ),),),  // trigger watched vs not watched
+
+                          TextButton(
+                            onPressed: (){
+                              setState(() {
+                                isWatched = false;
+                              });
+                            },
+                            child: Text('Not Watched', style: TextStyle(
+                            color: Color(0xFF3B4AEE).withOpacity(isWatched ? 0.3 : 1.0),
                             fontWeight: FontWeight.w700
-                          ),),
+                          ),),),
+
                         ],
                        ),
                       ),
@@ -931,6 +980,33 @@ class MoviePage extends StatelessWidget {
                         fontSize: 16,
                         
                       ),),
+
+                      Padding(
+                        padding: const EdgeInsets.all(15.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Color(0xFFDEECFB),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all( 
+                              color: Colors.black, 
+                              width: 1,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text('USERNAME', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                                    
+                                Text('This movie changed my life. I got so moved by the amazing story that I left the job I hated! YOLO ')
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
           
           
                       Text('More like this', style: TextStyle(
