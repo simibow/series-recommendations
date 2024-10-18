@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:http/http.dart' as http;
+import 'dart:math';
+import 'package:crypto/crypto.dart';
 
 final FlutterAppAuth appAuth = FlutterAppAuth();
 
@@ -13,9 +15,14 @@ const String fitbitTokenUri = 'https://api.fitbit.com/oauth2/token';
 
 const String fitbitApiBaseUrl = 'https://api.fitbit.com/1/user/-/activities/heart';
 
+
 class FitbitPulsePage extends StatefulWidget {
 
-  const FitbitPulsePage({Key? key}) : super(key: key);
+  final String? code;
+  final String? state;
+
+  const FitbitPulsePage({Key? key, this.code, this.state}) : super(key: key);
+
 
   @override
   _FitbitPulsePageState createState() => _FitbitPulsePageState();
@@ -24,46 +31,233 @@ class FitbitPulsePage extends StatefulWidget {
 class _FitbitPulsePageState extends State<FitbitPulsePage> {
   String? _accessToken;
   String? _heartRate;
+  String? codeVerifier;
+  String? _authorizationCode;
 
   @override
   void initState() {
     super.initState();
-    // Start authentication with the provided code
-    authenticateWithFitbit();
+    // Check if the code is not null and not empty before proceeding
+    // if (widget.code != null && widget.code!.isNotEmpty) {
+    //   print("Code received from deep link, initiating token exchange...");
+    //   exchangeCodeForToken(widget.code);  // Only call this if a code is available
+    // } else {
+    //   // If code is null or empty, initiate the authentication flow
+    //   print("No code received. Starting Fitbit authentication...");
+    //   authenticateAndExchangeCode();
+    // }
   }
 
-  Future<void> authenticateWithFitbit() async {
-    try {
-      // print("Starting Fitbit authorization with code: $code");
-      // OAuth 2.0 authorization request
-      final AuthorizationTokenResponse? result = await appAuth.authorizeAndExchangeCode(
-        AuthorizationTokenRequest(
-          fitbitClientId,
-          fitbitRedirectUri,
-          serviceConfiguration: AuthorizationServiceConfiguration(
-            authorizationEndpoint: fitbitAuthUri,
-            tokenEndpoint: fitbitTokenUri,
-          ),
-          scopes: ['heartrate', 'profile'],
-          clientSecret: fitbitClientSecret,
+
+  // Future<void> exchangeCodeForToken(String? code) async {
+  //   try {
+  //     // Step 2: Exchange the authorization code for an access token
+  //     print("Exchanging authorization code for access token...");
+  //     print("Deep link code in fitbit page: $code");
+  //     print("Fit bit ID: $fitbitClientId");
+  //     print("Secret: $fitbitClientSecret");
+
+  //     final TokenResponse? tokenResponse = await appAuth.token(
+  //       TokenRequest(
+  //         fitbitClientId,
+  //         fitbitRedirectUri,
+  //         clientSecret: fitbitClientSecret, // Client secret
+  //         authorizationCode: code,  // The code received from deep link
+  //         grantType: 'authorization_code',
+  //         scopes: ['heartrate', 'profile'],
+  //         // codeVerifier: ,
+  //         serviceConfiguration: AuthorizationServiceConfiguration(
+  //           authorizationEndpoint: fitbitAuthUri,
+  //           tokenEndpoint: fitbitTokenUri,
+  //         ),
+  //       ),
+  //     );
+
+  //     if (tokenResponse != null) {
+  //       print("Token exchange successful!");
+  //       print("Access Token: ${tokenResponse.accessToken}");
+  //       print("Token Type: ${tokenResponse.tokenType}");
+        
+  //       // Check if the access token is not null
+  //       if (tokenResponse.accessToken != null) {
+  //         setState(() {
+  //           _accessToken = tokenResponse.accessToken;
+  //         });
+          
+  //         await fetchHeartRateData();
+  //       } else {
+  //         print("Failed to retrieve access token.");
+  //       }
+  //     } else {
+  //       print("Token response was null.");
+  //     }
+  //   } on FlutterAppAuthPlatformException catch (e) {
+  //     print("Error during token exchange: $e, details: ${e.details}");
+  //   }
+  // }
+
+  // Future<void> exchangeCodeForToken(String? code) async {
+  //   try {
+  //     // Step 2: Exchange the authorization code for an access token
+  //     print("Exchanging authorization code for access token...");
+  //     print("Deep link code in fitbit page: $code");
+  //     print("Fit bit ID: $fitbitClientId");
+  //     print("Secret: $fitbitClientSecret");
+  //     // // Generate a code verifier
+  //     // codeVerifier = _generateCodeVerifier();
+  //     print("Code verifier: $codeVerifier with length ${codeVerifier?.length}");
+
+  //     if (codeVerifier == null) {
+  //       print("Error: code_verifier is null. PKCE requires a valid code_verifier.");
+  //       return;
+  //     }
+
+  //     // Prepare the token exchange request
+  //     final response = await http.post(
+  //       Uri.parse(fitbitTokenUri), 
+  //       headers: {
+  //         'Content-Type': 'application/x-www-form-urlencoded',
+  //         'Authorization': 'Basic ${base64Encode(utf8.encode('$fitbitClientId:$fitbitClientSecret'))}',
+  //       },
+  //       body: {
+  //         'grant_type': 'authorization_code',
+  //         'code': code,
+  //         'redirect_uri': fitbitRedirectUri,
+  //         'client_id': fitbitClientId,
+  //         'code_verifier': codeVerifier!,
+  //       },
+  //     );
+
+  //     // Log the raw JSON response
+  //     print("Response status code: ${response.statusCode}");
+  //     print("Raw response body: ${response.body}");
+
+  //     // Parse the response body as JSON
+  //     final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+
+  //     if (response.statusCode == 200) {
+  //       print("Token exchange successful!");
+  //       print("Access Token: ${jsonResponse['access_token']}");
+  //       print("Token Type: ${jsonResponse['token_type']}");
+  //       print("Full JSON Response: $jsonResponse");
+
+  //       // Check if the access token is not null
+  //       if (jsonResponse['access_token'] != null) {
+  //         setState(() {
+  //           _accessToken = jsonResponse['access_token'];
+  //         });
+          
+  //         await fetchHeartRateData();
+  //       } else {
+  //         print("Failed to retrieve access token.");
+  //       }
+  //     } else {
+  //       print("Token exchange failed with status: ${response.statusCode}");
+  //       print("Error response: ${jsonResponse['error_description'] ?? 'No error description available.'}");
+  //     }
+  //   } catch (e) {
+  //     print("Error during token exchange: $e");
+  //   }
+  // }
+
+  // Future<void> authenticateWithFitbit() async {
+
+  //   try {
+  //     print("Starting Fitbit authorization...");
+  //     // Generate a code verifier
+  //     codeVerifier = _generateCodeVerifier();
+  //     print("Generated code verifier: $codeVerifier");
+      
+  //     // Generate the code challenge from the code verifier
+  //     final codeChallenge = _generateCodeChallenge(codeVerifier!);
+  //     print("Generated code challenge: $codeChallenge");
+
+  //     // Step 1: Start the OAuth flow to get the authorization code
+  //     final AuthorizationResponse? authResponse = await appAuth.authorize(
+  //       AuthorizationRequest(
+  //         fitbitClientId,
+  //         fitbitRedirectUri,
+  //         serviceConfiguration: AuthorizationServiceConfiguration(
+  //           authorizationEndpoint: fitbitAuthUri,
+  //           tokenEndpoint: fitbitTokenUri,
+  //         ),
+  //         scopes: ['heartrate', 'profile'],
+  //       ),
+  //     );
+
+  //     if (authResponse != null && authResponse.authorizationCode != null) {
+  //       print("Authorization successful! Code: ${authResponse.authorizationCode}");
+  //       exchangeCodeForToken(authResponse.authorizationCode);
+  //     } else {
+  //       print("Authorization failed or returned null.");
+  //     }
+  //   } catch (e) {
+  //     print("Error during authorization: $e");
+  //   }
+  // }
+  Future<void> authenticateAndExchangeCode() async {
+  try {
+    print("Starting Fitbit authorization and token exchange...");
+
+    // Use authorizeAndExchangeCode for combined flow
+    final TokenResponse? tokenResponse = await appAuth.authorizeAndExchangeCode(
+      AuthorizationTokenRequest(
+        fitbitClientId,
+        fitbitRedirectUri,
+        clientSecret: fitbitClientSecret, // Include client secret if needed
+        scopes: ['heartrate', 'profile'],
+        serviceConfiguration: AuthorizationServiceConfiguration(
+          authorizationEndpoint: fitbitAuthUri,
+          tokenEndpoint: fitbitTokenUri,
         ),
-      );
+      ),
+    );
 
-      if (result != null && result.accessToken != null) {
-        print("Authorization successful! Access token: ${result.accessToken}");
-        setState(() {
-          _accessToken = result.accessToken;
-        });
+    if (tokenResponse != null) {
+      print("Authorization and Token exchange successful!");
+      print("Access Token: ${tokenResponse.accessToken}");
+      print("Token Type: ${tokenResponse.tokenType}");
+      
+      // Store the access token and use it to fetch heart rate data
+      setState(() {
+        _accessToken = tokenResponse.accessToken;
+      });
 
-        // Fetch heart rate data using the access token
-        await fetchHeartRateData();
-      } else {
-        print("Authorization result is null or access token is missing.");
-      }
-    } catch (e) {
-      print("Error during Fitbit authentication: $e");
+      await fetchHeartRateData(); // Fetch data after successful exchange
+    } else {
+      print("Token response was null.");
     }
+  } catch (e) {
+    print("Error during authorization and token exchange: $e");
   }
+}
+
+
+  // Utility to generate a code verifier (random string)
+  // Utility to generate a code verifier (random string with length between 43 and 128 characters)
+  String _generateCodeVerifier() {
+    final Random random = Random.secure();
+    
+    // Adjust the byte length to ensure the base64Url string is within 43 to 128 characters.
+    // For base64, roughly 32 bytes produces a string with 43 characters (minimum allowed).
+    // Adjust the length to between 32 to 96 bytes for 43 to 128 character output.
+    final int byteLength = 32; // This gives us a base64Url string of about 43 characters.
+    
+    // Generate the code verifier with the specified byte length
+    final List<int> values = List<int>.generate(byteLength, (i) => random.nextInt(256));
+    
+    // Return the base64Url encoded verifier without padding ('=')
+    return base64Url.encode(values).replaceAll('=', '');
+  }
+
+  // Generate a code challenge (SHA-256 hash of the verifier)
+  String _generateCodeChallenge(String codeVerifier) {
+    // Compute SHA-256 hash of the code verifier
+    var bytes = utf8.encode(codeVerifier); // Convert to bytes
+    var digest = sha256.convert(bytes); // Create SHA-256 hash
+    return base64Url.encode(digest.bytes).replaceAll('=', ''); // Base64Url encode
+  }
+
 
   Future<void> fetchHeartRateData() async {
     try {
@@ -110,7 +304,7 @@ class _FitbitPulsePageState extends State<FitbitPulsePage> {
         child: _heartRate != null
             ? Text('Resting Heart Rate: $_heartRate BPM')
             : ElevatedButton(
-                onPressed: () => authenticateWithFitbit(),
+                onPressed: () => authenticateAndExchangeCode(),
                 child: Text('Authenticate with Fitbit'),
               ),
       ),

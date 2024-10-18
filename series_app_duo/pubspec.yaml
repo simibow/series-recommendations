@@ -51,6 +51,7 @@ dev_dependencies:
   flutter_appauth: ^7.0.1
   http: ^1.2.2
   app_links: ^6.3.2
+  crypto: ^3.0.6
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

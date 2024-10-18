@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:app_links/app_links.dart';
-import 'package:flutter_appauth/flutter_appauth.dart';
+// import 'package:flutter_appauth/flutter_appauth.dart';
 import 'dart:async';
 import 'firebase_options.dart';
 import 'database_test_page.dart';
@@ -67,7 +67,7 @@ class _MyAppState extends State<MyApp> {
         // Navigate to the FitbitPulsePage and pass the code and state
         _navigatorKey.currentState?.pushReplacement(
             MaterialPageRoute(
-                builder: (context) => FitbitPulsePage(), // Pass the code and state
+                builder: (context) => FitbitPulsePage(code: code, state: state), // Pass the code and state
             ),
         );
         // if (uri.host == 'fitbit' && uri.path == '/auth') {
@@ -91,6 +91,7 @@ class _MyAppState extends State<MyApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      navigatorKey: _navigatorKey,
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
