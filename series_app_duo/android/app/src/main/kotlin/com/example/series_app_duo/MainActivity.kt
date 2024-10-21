@@ -24,7 +24,7 @@ class MainActivity : FlutterActivity() {
             val uri: Uri? = intent.data
             if (uri != null) {
                 // Pass the deep link to Flutter via method channel, or let Flutter handle it via the existing engine
-                println("Deep link received: $uri")
+                println("Deep link received in MainActivity: $uri")
             }
         }
     }

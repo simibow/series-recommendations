@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 
-final FlutterAppAuth appAuth = FlutterAppAuth();
+final FlutterAppAuth appAuth = FlutterAppAuth(); // create an instance of the app auth plugin
 
 const String fitbitClientId = '23PW5L';
 const String fitbitClientSecret = '526405e971dfee51a1a0de91259545a6';
@@ -197,26 +197,30 @@ class _FitbitPulsePageState extends State<FitbitPulsePage> {
   // }
   Future<void> authenticateAndExchangeCode() async {
   try {
-    print("Starting Fitbit authorization and token exchange...");
+    print("Starting Fitbit authorization and token exchange - authenticateAndExchangeCode function...");
+    print("Deep link code: ${widget.code}");
 
-    // Use authorizeAndExchangeCode for combined flow
+    // this method returns an object; the tokenResponse is an instance of the AuthorizationTokenResponse class; 
+    // it contains details that should be stored for future use - e.g. access token, refresh token etc.
     final TokenResponse? tokenResponse = await appAuth.authorizeAndExchangeCode(
       AuthorizationTokenRequest(
         fitbitClientId,
         fitbitRedirectUri,
-        clientSecret: fitbitClientSecret, // Include client secret if needed
+        clientSecret: fitbitClientSecret, // client secret is optional
         scopes: ['heartrate', 'profile'],
-        serviceConfiguration: AuthorizationServiceConfiguration(
+        serviceConfiguration: AuthorizationServiceConfiguration( // specify the endpoints for the server
           authorizationEndpoint: fitbitAuthUri,
           tokenEndpoint: fitbitTokenUri,
         ),
       ),
     );
-
+    print('Token Response content: $tokenResponse');
     if (tokenResponse != null) {
       print("Authorization and Token exchange successful!");
       print("Access Token: ${tokenResponse.accessToken}");
       print("Token Type: ${tokenResponse.tokenType}");
+      print('Refresh token: ${tokenResponse.refreshToken}');
+      print('Expiration date: ${tokenResponse.accessTokenExpirationDateTime}');
       
       // Store the access token and use it to fetch heart rate data
       setState(() {
@@ -227,8 +231,16 @@ class _FitbitPulsePageState extends State<FitbitPulsePage> {
     } else {
       print("Token response was null.");
     }
+  } on FlutterAppAuthUserCancelledException catch (e) {
+    // Handle user cancellation
+    print('Authorization cancelled by user: $e');
+
+  } on FlutterAppAuthPlatformException catch (e) {
+    // Handle platform-specific errors from AppAuth
+    print('AppAuth platform error: ${e.message}');
+    print('Platform error details: ${e.details}');
   } catch (e) {
-    print("Error during authorization and token exchange: $e");
+    print("Other error during authorization and token exchange: $e");
   }
 }
 
