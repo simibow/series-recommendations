@@ -62,6 +62,22 @@ class _MyHomePageState extends State<MyHomePage> {
                 );
               },
             ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              child: const Text(
+                'Database test'
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DatabaseTestPage(),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
