@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:series_app_duo/steps.dart';
 import 'firebase_options.dart';
 import 'database_test_page.dart';
 import 'sign_up_page.dart';
 import 'login_page.dart';
 import 'time.dart';
 import 'wheel.dart';
+import 'steps.dart';
 
 
 void main() async {
@@ -119,6 +121,19 @@ class _MyHomePageState extends State<MyHomePage> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => MyWheel(),
+                  ),
+                );
+              },
+            ),
+            ElevatedButton(
+              child: const Text(
+                'Steps'
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MyPhysicalActivity(),
                   ),
                 );
               },

@@ -75,6 +75,19 @@ flutter:
     - assets/200w.gif
     - assets/giphy.webp
     - assets/sound.mp3
+    - assets/Mamma.jpeg
+    - assets/netflix.png
+    - assets/random.avif
+    - assets/title1.avif
+    - assets/title2.jpg
+    - assets/title3.jpg
+    - assets/title4.jpg
+    - assets/title5.jpg
+    - assets/title6.jpg
+    - assets/title7.jpg
+    - assets/title8.png
+    - assets/title9.jpg
+    - assets/title10.jpg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
