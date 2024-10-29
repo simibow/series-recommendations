@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'database_test_page.dart';
-
+import 'sign_up_page.dart';
+import 'login_page.dart';
 
 
 void main() async {
@@ -67,13 +68,29 @@ class _MyHomePageState extends State<MyHomePage> {
 
             ElevatedButton(
               child: const Text(
-                'Database test'
+                'Sign up'
               ),
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => DatabaseTestPage(),
+                    builder: (context) => SignUpPage(),
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              child: const Text(
+                'Log in'
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => LoginPage(),
                   ),
                 );
               },

@@ -6,7 +6,11 @@ import 'sign_up_name_page.dart';
 import 'login_page.dart';
 
 class SignUpPage extends StatefulWidget {
-  late UserRegistration userRegistration; // Receive registration data from the previous screen
+  final UserRegistration userRegistration = UserRegistration(
+    username: '',
+    email: '',
+    password: ''
+  );
 
   @override
   _SignUpPageState createState() => _SignUpPageState();
@@ -67,141 +71,143 @@ class _SignUpPageState extends State<SignUpPage> {
       body: Center(
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-
-                const Text("Sign Up", 
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Username Field
-                TextFormField(
-                  controller: _usernameController,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Username",
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+            
+                  const Text("Sign Up", 
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
                   ),
-                  validator: (value) {
-                    if(value == null || value.isEmpty){
-                      return "Please enter a username";
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    setState(() {
-                      _username = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Email field
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Email",
-                  ),
-                  validator: (value) {
-                    if(value == null || value.isEmpty){
-                      return "Please enter your email";
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    setState((){
-                      _email = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Password field
-                TextFormField(
-                  controller: _passController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Password",
-                  ),
-                  validator: (value) {
-                    if(value == null || value.isEmpty){
-                      return "Please enter a password";
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    setState((){
-                      _password = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Repeat password field
-                TextFormField(
-                  controller: _repeatPassController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Repeat Password",
-                  ),
-                  validator: (value) {
-                    if(value == null || value.isEmpty){
-                      return "Please re-enter your password";
-                    } else if (value != _password) {
-                      return "Passwords do not match";
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    setState(() {
-                      _repeatPassword = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                ElevatedButton(
-                  onPressed: () {
-                    if(_formKey.currentState!.validate()) {
-                      _handleSignup();
-                    }
-                  },
-                  child: Text("Sign Up"),
-                ),
-
-                Row(
-                  children: [
-                    const Text("Already have an account?"),
-
-                    const SizedBox(width: 5),
-
-                    TextButton(
-                      onPressed: () {
-                        // Navigate to the login page
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => LoginPage(),
-                          ),
-                        );
-                      },
-                      child: const Text('Login.'),
+            
+                  const SizedBox(height: 20),
+            
+                  // Username Field
+                  TextFormField(
+                    controller: _usernameController,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Username",
                     ),
-                  ]
-                  
-                )
-              ],
+                    validator: (value) {
+                      if(value == null || value.isEmpty){
+                        return "Please enter a username";
+                      }
+                      return null;
+                    },
+                    onChanged: (value) {
+                      setState(() {
+                        _username = value;
+                      });
+                    },
+                  ),
+            
+                  const SizedBox(height: 20),
+            
+                  // Email field
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Email",
+                    ),
+                    validator: (value) {
+                      if(value == null || value.isEmpty){
+                        return "Please enter your email";
+                      }
+                      return null;
+                    },
+                    onChanged: (value) {
+                      setState((){
+                        _email = value;
+                      });
+                    },
+                  ),
+            
+                  const SizedBox(height: 20),
+            
+                  // Password field
+                  TextFormField(
+                    controller: _passController,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Password",
+                    ),
+                    validator: (value) {
+                      if(value == null || value.isEmpty){
+                        return "Please enter a password";
+                      }
+                      return null;
+                    },
+                    onChanged: (value) {
+                      setState((){
+                        _password = value;
+                      });
+                    },
+                  ),
+            
+                  const SizedBox(height: 20),
+            
+                  // Repeat password field
+                  TextFormField(
+                    controller: _repeatPassController,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Repeat Password",
+                    ),
+                    validator: (value) {
+                      if(value == null || value.isEmpty){
+                        return "Please re-enter your password";
+                      } else if (value != _password) {
+                        return "Passwords do not match";
+                      }
+                      return null;
+                    },
+                    onChanged: (value) {
+                      setState(() {
+                        _repeatPassword = value;
+                      });
+                    },
+                  ),
+            
+                  const SizedBox(height: 20),
+            
+                  ElevatedButton(
+                    onPressed: () {
+                      if(_formKey.currentState!.validate()) {
+                        _handleSignup();
+                      }
+                    },
+                    child: Text("Sign Up"),
+                  ),
+            
+                  Row(
+                    children: [
+                      const Text("Already have an account?"),
+            
+                      const SizedBox(width: 5),
+            
+                      TextButton(
+                        onPressed: () {
+                          // Navigate to the login page
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => LoginPage(),
+                            ),
+                          );
+                        },
+                        child: const Text('Login.'),
+                      ),
+                    ]
+                    
+                  )
+                ],
+              ),
             ),
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'user_registration_model.dart';
 import 'sign_up_page.dart';
+import 'homepage_test_page.dart';
 
 class LoginPage extends StatefulWidget {
   late UserRegistration userRegistration; // Receive registration data from the previous screen
@@ -27,6 +28,14 @@ class _LoginPageState extends State<LoginPage> {
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(email: _email, password: _password);
       print("User logged in successfully: ${userCredential.user!.email}");
+
+      // Navigate to the test homepage
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => HomepageTestPage(), // !!! replace here with the real one
+        ),
+      );
     }
     catch(e) {
       print("Error during sign in: $e");
