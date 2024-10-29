@@ -4,6 +4,8 @@ import 'firebase_options.dart';
 import 'database_test_page.dart';
 import 'sign_up_page.dart';
 import 'login_page.dart';
+import 'time.dart';
+import 'wheel.dart';
 
 
 void main() async {
@@ -91,6 +93,32 @@ class _MyHomePageState extends State<MyHomePage> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => LoginPage(),
+                  ),
+                );
+              },
+            ),
+            ElevatedButton(
+              child: const Text(
+                'Time of day'
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MyTimeOfDay(),
+                  ),
+                );
+              },
+            ),
+            ElevatedButton(
+              child: const Text(
+                'Wheel'
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MyWheel(),
                   ),
                 );
               },
