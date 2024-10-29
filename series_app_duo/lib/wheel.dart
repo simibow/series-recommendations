@@ -164,8 +164,8 @@ class _MyWheelState extends State<MyWheel> {
   }
 
   Future<void> _playSpinSound() async {
-    // await _audioPlayer.setSource(AssetSource('sound.mp3'));
-    // await _audioPlayer.resume();
+    await _audioPlayer.setSource(AssetSource('sound.mp3'));
+    await _audioPlayer.resume();
   }
 
    Future<void> _vibrate() async {
