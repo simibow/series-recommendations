@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'login_page.dart';
+import 'quiz_first_page.dart';
+import 'user_quiz_answers_model.dart';
 
 // THIS IS A TEST HOMEPAGE 
 
@@ -15,6 +17,10 @@ class HomepageTestPage extends StatefulWidget {
 
 class _HomepageTestPageState extends State<HomepageTestPage> {
 
+  final UserQuizAnswers quizAnswers = UserQuizAnswers (
+    genres: [],
+    contentType: [],
+  );
   Map<String, dynamic>? userData; // Variable to store user data
   final FirebaseAuth _auth = FirebaseAuth.instance; // create an instance of the Firebase SDK
 
@@ -100,6 +106,19 @@ class _HomepageTestPageState extends State<HomepageTestPage> {
                   )
                 : CircularProgressIndicator(), // Show a loading indicator while data is being fetched
 
+              const SizedBox(height: 10),
+
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => QuizFirstPage(quizAnswers: quizAnswers,), 
+                    ),
+                  );
+                }, 
+                child: Text('Recommendation quiz')
+              )
             ],
           )
         )

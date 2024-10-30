@@ -112,19 +112,19 @@ class _MyHomePageState extends State<MyHomePage> {
                 );
               },
             ),
-            ElevatedButton(
-              child: const Text(
-                'Wheel'
-              ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => MyWheel(),
-                  ),
-                );
-              },
-            ),
+            // ElevatedButton(
+            //   child: const Text(
+            //     'Wheel'
+            //   ),
+            //   onPressed: () {
+            //     Navigator.push(
+            //       context,
+            //       MaterialPageRoute(
+            //         builder: (context) => MyWheel(),
+            //       ),
+            //     );
+            //   },
+            // ),
             ElevatedButton(
               child: const Text(
                 'Steps'

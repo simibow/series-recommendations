@@ -2,11 +2,129 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'main.dart';
 import 'dart:math';
+import 'dart:convert';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:vibration/vibration.dart';
 import 'package:confetti/confetti.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+import 'user_quiz_answers_model.dart';
+
+// WatchMode API
+// Map the genres to their ids in the WatchMode API
+Map<String, int> genreMap = {
+  "Action": 1,
+  "Action & Adventure": 39,
+  "Adult": 30,
+  "Adventure": 2,
+  "Animation": 3,
+  "Anime": 33,
+  "Biography": 31,
+  "Comedy": 4,
+  "Crime": 5,
+  "Documentary": 6,
+  "Drama": 7,
+  "Family": 8,
+  "Fantasy": 9,
+  "Food": 34,
+  "Game Show": 28,
+  "History": 10,
+  "Horror": 11,
+  "Kids": 21,
+  "Music": 12,
+  "Musical": 32,
+  "Mystery": 13,
+  "Nature": 36,
+  "News": 22,
+  "Reality": 23,
+  "Romance": 14,
+  "Sci-Fi & Fantasy": 40,
+  "Science Fiction": 15,
+  "Soap": 25,
+  "Sports": 29,
+  "Supernatural": 37,
+  "Talk": 26,
+  "Thriller": 17,
+  "Travel": 35,
+  "TV Movie": 38,
+  "War": 18,
+  "War & Politics": 41,
+  "Western": 19,
+};
+
+// Map the streaming platforms to their id in the API
+Map<String, int> platformMap = {
+  "Netflix": 203,
+  "Hulu": 157,
+  "Max": 387,
+  "Prime Video": 26,
+  "Disney+": 372,
+  "AppleTV+": 371,
+  "BBC iPlayer": 409,
+  "Hayu": 392,
+  "Paramount+": 444,
+  "Showtime": 248,
+  "Youtube Premium": 369,
+  "Crunchyroll Premium": 80,
+  "Crunchyroll": 79,
+  "Funimation": 381,
+  "TLC GO": 274
+};
+
+//String apiKey = 'GcTk6X8lq019Wa80cY5DUgYYlc0dfiu4BFL8RQVd';
+
+Future<void> fetchRecommendations({
+  required List<String> genres,
+  required List<String> contentType,
+  required List<String> platforms
+}) async {
+
+  final String apiKey = 'GcTk6X8lq019Wa80cY5DUgYYlc0dfiu4BFL8RQVd'; 
+  String apiUrl = "https://api.watchmode.com/v1/list-titles/";
+
+  // Map genres and platforms to their respective IDs
+  List<int> genreIds = genres.map((genre) => genreMap[genre]!).toList();
+  List<int> platformIds = platforms.map((platform) => platformMap[platform]!).toList();
+
+  // Turn the params into appropriate form for the API request
+  String genresParam = genreIds.join(','); // e.g. 33, 7
+  String typesParam = contentType.join(','); // e.g tv_series, movies
+  String platformsParam = platformIds.join(','); // e.g. 203, 157
+  final int limit = 2;
+  print("API request params: genres: $genreIds, content: $typesParam, platforms: $platformsParam");
+
+  // Constructing the URL with parameters
+  final url = Uri.parse(
+    '$apiUrl?apiKey=$apiKey&genres=$genresParam&types=$typesParam&source_ids=$platformsParam&limit=$limit',
+  );
+
+  try {
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      // Decode the JSON response
+      final data = json.decode(response.body);
+      print("Fetched Recommendations: $data");
+
+      // Extract titles from the response
+      final titles = data['titles'] ?? [];
+      if (titles.isNotEmpty) {
+        titles.forEach((title) {
+          print('Title: ${title['title']}, Year: ${title['year']}');
+        });
+      } else {
+        print("No recommendations found for the specified criteria.");
+      }
+    } else {
+      print('Failed to fetch recommendations. Status code: ${response.statusCode}');
+    }
+  } catch (e) {
+    print('Error occurred fetching recommendations: $e');
+  }
+}
 
 // Because the "shake" package threw error I looked for an alternative, I found https://stackoverflow.com/questions/58905928/how-to-detect-phone-shakes-in-flutter 
 // where someone explained how to use the same function by incorporating the sensors plus package
@@ -100,7 +218,10 @@ class ShakeDetector {
 // This widget uses the package to create a wheel with different titles from this package https://pub.dev/packages/flutter_fortune_wheel
 
 class MyWheel extends StatefulWidget {
-  const MyWheel({super.key});
+  // const MyWheel({super.key});
+  final UserQuizAnswers quizAnswers;
+
+  const MyWheel({Key? key, required this.quizAnswers}) : super(key: key);
 
   @override
   State<MyWheel> createState() => _MyWheelState();
@@ -111,6 +232,9 @@ class _MyWheelState extends State<MyWheel> {
   final _controllerConfetti = ConfettiController(duration: const Duration(seconds: 5)); // Set the duration of the confetti
 
   StreamController<int> selected = StreamController<int>();
+
+  Map<String, dynamic>? userData; // Variable to store user data
+  final FirebaseAuth _auth = FirebaseAuth.instance; // create an instance of the Firebase SDK
   
   List<String> items = [ // Need to add API instead of this after
     'Eat, Pray Love',
@@ -126,6 +250,7 @@ class _MyWheelState extends State<MyWheel> {
     @override
     void initState() {
     super.initState();
+    getUserProfileData(); // Fetch user data on initialization
 
     ShakeDetector detector = ShakeDetector.autoStart( //Listen for shaking and spin the wheel when detected
         onPhoneShake: () {
@@ -145,8 +270,21 @@ class _MyWheelState extends State<MyWheel> {
     super.dispose();
   }
 
+  Future<void> getUserProfileData() async {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+
+    if (userDoc.exists) {
+      setState(() {
+        userData = userDoc.data() as Map<String, dynamic>?; // Store the data and trigger rebuild
+      });
+    }
+  }
+
   void startSpinning() {
 // Start spinning the wheel
+    print("User selected genres: ${widget.quizAnswers.genres}, user selected content type: ${widget.quizAnswers.contentType}, user available platforms: ${userData!['streamingPlatforms']}");
+    fetchRecommendations(genres: widget.quizAnswers.genres, contentType: widget.quizAnswers.contentType, platforms: List<String>.from(userData!['streamingPlatforms']));
     int selectedIndex = Fortune.randomInt(0, items.length); //Generate random number between 0 and the amount of movies we have
     selected.add(selectedIndex); // It will rotate to arrive at the index we provided here
     _playSpinSound();
@@ -156,7 +294,7 @@ class _MyWheelState extends State<MyWheel> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => WheelResult(title: items[selectedIndex], confettiController: _controllerConfetti), // Pass the selected title and open new result page
+          builder: (context) => WheelResult(title: items[selectedIndex], confettiController: _controllerConfetti, quizAnswers: widget.quizAnswers), // Pass the selected title and open new result page
 
         ),
       );
@@ -307,9 +445,10 @@ class _MyWheelState extends State<MyWheel> {
 // The result of which movie was chosen in the Spin the wheel game
 class WheelResult extends StatefulWidget {
   final String title;
-  final ConfettiController confettiController; 
+  final ConfettiController confettiController;
+  final UserQuizAnswers quizAnswers;
 
-  const WheelResult({Key? key, required this.title, required this.confettiController}) : super(key: key); // Pass the title and the confetti
+  const WheelResult({Key? key, required this.title, required this.confettiController, required this.quizAnswers}) : super(key: key); // Pass the title and the confetti
   @override
   State<WheelResult> createState() => _WheelResultState();
 
@@ -454,7 +593,7 @@ class _WheelResultState extends State<WheelResult> {
                           onPressed: () {
                           Navigator.push(
                             context, MaterialPageRoute(
-                              builder: (context) => MyWheel())); // Go back to wheel window
+                              builder: (context) => MyWheel(quizAnswers: widget.quizAnswers))); // Go back to wheel window
                         }, 
                         child: Text('SPIN AGAIN', style: TextStyle(color: Colors.black),)),
                         
