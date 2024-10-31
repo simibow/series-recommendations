@@ -37,26 +37,28 @@ class _QuizSpecificGenrePageState extends State<QuizSpecificGenrePage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text("Okay, choose which genre you want to try!"),
-          Container(
-            child: filteredGenres.isNotEmpty
-              ? ListView.builder(
-                  itemCount: filteredGenres.length,
-                  itemBuilder: (context, index) {
-                    return ListTile(
-                      title: Text(filteredGenres[index]),
-                      onTap: () {
-                        widget.quizAnswers.genres.add(filteredGenres[index]); // Store selected genre in the user answers object
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => QuizContentPreferencePage(quizAnswers: widget.quizAnswers),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                )
-              : CircularProgressIndicator(),
+          Expanded(
+            child: Container(
+              child: filteredGenres.isNotEmpty
+                ? ListView.builder(
+                    itemCount: filteredGenres.length,
+                    itemBuilder: (context, index) {
+                      return ListTile(
+                        title: Text(filteredGenres[index]),
+                        onTap: () {
+                          widget.quizAnswers.genres.add(filteredGenres[index]); // Store selected genre in the user answers object
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => QuizContentPreferencePage(quizAnswers: widget.quizAnswers),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  )
+                : CircularProgressIndicator(),
+            ),
           ),
           
         ],

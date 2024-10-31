@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-final List<String> allGenres = ["Action", "Action & Adventure", "Adult", "Adventure", "Animation", "Anime", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Food", "Game Show", "History", "Horror", "Kids", "Music", "Musical", "Mystery", "Nature", "News", "Reality", "Romance", "Sci-Fi & Fantasy", "Science Fiction", "Soap", "Sports", "Supernatural", "Talk", "Thriller", "Travel", "TV Movie", "War", "War & Politics", "Western"];
+final List<String> allGenres = ["Action", "Action & Adventure", "Adult", "Adventure", "Animation", "Anime", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Food", "Game Show", "History", "Horror", "Kids", "Music", "Mystery", "Nature", "News", "Reality", "Romance", "Sci-Fi & Fantasy", "Science Fiction", "Soap", "Sports", "Supernatural", "Talk", "Thriller", "Travel", "TV Movie", "War", "War & Politics", "Western"];
 
 class UserQuizAnswers {
   List<String> genres; // the genres the user's answers are mapped to

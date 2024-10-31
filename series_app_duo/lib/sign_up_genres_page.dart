@@ -13,7 +13,7 @@ class SignUpGenresPage extends StatefulWidget {
 
 class _SignUpGenresPageState extends State<SignUpGenresPage> {
 
-  final List<String> genres = ["Action", "Action & Adventure", "Adult", "Adventure", "Animation", "Anime", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Food", "Game Show", "History", "Horror", "Kids", "Music", "Musical", "Mystery", "Nature", "News", "Reality", "Romance", "Sci-Fi & Fantasy", "Science Fiction", "Soap", "Sports", "Supernatural", "Talk", "Thriller", "Travel", "TV Movie", "War", "War & Politics", "Western"];
+  final List<String> genres = ["Action", "Action & Adventure", "Adult", "Adventure", "Animation", "Anime", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Food", "Game Show", "History", "Horror", "Kids", "Music", "Mystery", "Nature", "News", "Reality", "Romance", "Sci-Fi & Fantasy", "Science Fiction", "Soap", "Sports", "Supernatural", "Talk", "Thriller", "Travel", "TV Movie", "War", "War & Politics", "Western"];
   List<String> selectedGenres = [];
 
   void _handleGenres() {

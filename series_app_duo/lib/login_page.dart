@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'user_registration_model.dart';
 import 'sign_up_page.dart';
 import 'homepage_test_page.dart';
+
+Future<void> saveLoginState() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isLoggedIn', true);
+}
 
 class LoginPage extends StatefulWidget {
   late UserRegistration userRegistration; // Receive registration data from the previous screen
