@@ -90,6 +90,7 @@ flutter:
     - assets/title8.png
     - assets/title9.jpg
     - assets/title10.jpg
+    - assets/video-icon.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

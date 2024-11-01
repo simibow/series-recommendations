@@ -14,28 +14,27 @@ import 'homepage_test_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  final bool isLoggedIn = await getLoginState();
-  runApp(MyApp(isLoggedIn: isLoggedIn));
+  runApp(MyApp());
 }
 
+// Check whether the user has already logged in
 Future<bool> getLoginState() async {
   final prefs = await SharedPreferences.getInstance();
   return prefs.getBool('isLoggedIn') ?? false;
 }
 
 class MyApp extends StatelessWidget {
-  MyApp({required this.isLoggedIn});
-  final bool isLoggedIn;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Watch me',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff3B4AEE)),
         useMaterial3: true,
       ),
-      home: isLoggedIn ? HomepageTestPage() : LoginPage(),
+      debugShowCheckedModeBanner: false, // hide the checkered banner at the top right corner
+      home: MyHomePage(title: "Watch me"),
     );
   }
 }
@@ -54,99 +53,147 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ElevatedButton(
-              child: const Text(
-                'Database test'
+      // appBar: AppBar(
+      //   backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      //   title: Text(widget.title),
+      // ),
+      body: Container(
+        // background gradient color
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        // page content
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox(height: 60),
+              Image.asset('assets/video-icon.png', width: 100),
+              const SizedBox(height: 20),
+              Text('WatchMe', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+              const SizedBox(height: 30),
+              const SizedBox(
+                width: 300, // Adjust width to fit the text within the layout
+                child: Text(
+                  "Find what to watch among 100000+ movies and series available",
+                  textAlign: TextAlign.center, 
+                  style: TextStyle(fontSize: 16), 
+                ),
               ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DatabaseTestPage(),
+              const SizedBox(height: 150),
+              TextButton(
+                onPressed: () async {
+                  final isLoggedIn = await getLoginState(); // Check login state
+                  if (isLoggedIn) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MyTimeOfDay(), // Go to homepage if logged in
+                      ),
+                    );
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LoginPage(), // Go to login page if not logged in
+                      ),
+                    );
+                  }
+                },
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.all<Color>(const Color(0xff3B4AEE)),
+                  padding: WidgetStateProperty.all<EdgeInsets>(
+                    EdgeInsets.symmetric(vertical: 16, horizontal: 32), 
                   ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 20),
-
-            ElevatedButton(
-              child: const Text(
-                'Sign up'
+                  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8), 
+                    ),
+                  ),
+                ),
+                child: const Text(
+                  'Get started',
+                  style: TextStyle(color: Colors.white), 
+                ),
               ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => SignUpPage(),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 20),
-
-            ElevatedButton(
-              child: const Text(
-                'Log in'
+        
+              const SizedBox(height: 20),
+        
+              // LATER REMOVE THESE AND MOVE THEM TO HOMEPAGE
+              ElevatedButton(
+                child: const Text(
+                  'Sign up'
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SignUpPage(),
+                    ),
+                  );
+                },
               ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => LoginPage(),
-                  ),
-                );
-              },
-            ),
-            ElevatedButton(
-              child: const Text(
-                'Time of day'
+        
+              const SizedBox(height: 20),
+        
+              ElevatedButton(
+                child: const Text(
+                  'Log in'
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LoginPage(),
+                    ),
+                  );
+                },
               ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => MyTimeOfDay(),
-                  ),
-                );
-              },
-            ),
-            // ElevatedButton(
-            //   child: const Text(
-            //     'Wheel'
-            //   ),
-            //   onPressed: () {
-            //     Navigator.push(
-            //       context,
-            //       MaterialPageRoute(
-            //         builder: (context) => MyWheel(),
-            //       ),
-            //     );
-            //   },
-            // ),
-            ElevatedButton(
-              child: const Text(
-                'Steps'
+              ElevatedButton(
+                child: const Text(
+                  'Time of day'
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MyTimeOfDay(),
+                    ),
+                  );
+                },
               ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => MyPhysicalActivity(),
-                  ),
-                );
-              },
-            ),
-          ],
+              // ElevatedButton(
+              //   child: const Text(
+              //     'Wheel'
+              //   ),
+              //   onPressed: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder: (context) => MyWheel(),
+              //       ),
+              //     );
+              //   },
+              // ),
+              ElevatedButton(
+                child: const Text(
+                  'Steps'
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MyPhysicalActivity(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -851,7 +851,7 @@ class _MoviePageState extends State<MoviePage> {
       child: Scaffold(
         body: SingleChildScrollView(
           child: Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
                 begin: Alignment.topCenter,

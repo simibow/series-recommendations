@@ -34,7 +34,8 @@ class _LoginPageState extends State<LoginPage> {
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(email: _email, password: _password);
       print("User logged in successfully: ${userCredential.user!.email}");
-
+      // save the login state so that the user doesn't have to login every time
+      saveLoginState();
       // Navigate to the test homepage
       Navigator.push(
         context,
@@ -51,98 +52,127 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context){
     return Scaffold(
-      appBar: AppBar(),
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-
-                const Text("Login", 
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Email field
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Email",
+      resizeToAvoidBottomInset: false, // prevent bottom overflow when you open the keyboard
+      appBar: AppBar(backgroundColor: const Color(0xFFDEECFB),),
+      body: Container(
+        // background color
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        // page content
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+        
+                  const Text("Login", 
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 32),
                   ),
-                  validator: (value) {
-                    if(value == null || value.isEmpty){
-                      return "Please enter your email";
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    setState((){
-                      _email = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Password field
-                TextFormField(
-                  controller: _passController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Password",
-                  ),
-                  validator: (value) {
-                    if(value == null || value.isEmpty){
-                      return "Please enter a password";
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    setState((){
-                      _password = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                ElevatedButton(
-                  onPressed: () {
-                    if(_formKey.currentState!.validate()) {
-                      _handleLogin();
-                    }
-                  },
-                  child: Text("Login"),
-                ),
-
-                Row(
-                  children: [
-                    const Text("Don't have an account?"),
-
-                    const SizedBox(width: 5),
-
-                    TextButton(
-                      onPressed: () {
-                        // Navigate to the login page
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SignUpPage(),
-                          ),
-                        );
-                      },
-                      child: const Text('Sign up.'),
+        
+                  const SizedBox(height: 60),
+        
+                  // Email field
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Email",
                     ),
-                  ]
-                  
-                )
-              ],
+                    validator: (value) {
+                      if(value == null || value.isEmpty){
+                        return "Please enter your email";
+                      }
+                      return null;
+                    },
+                    onChanged: (value) {
+                      setState((){
+                        _email = value;
+                      });
+                    },
+                  ),
+        
+                  const SizedBox(height: 40),
+        
+                  // Password field
+                  TextFormField(
+                    controller: _passController,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Password",
+                    ),
+                    validator: (value) {
+                      if(value == null || value.isEmpty){
+                        return "Please enter a password";
+                      }
+                      return null;
+                    },
+                    onChanged: (value) {
+                      setState((){
+                        _password = value;
+                      });
+                    },
+                  ),
+        
+                  const SizedBox(height: 40),
+              
+                  TextButton(
+                    onPressed: () {
+                      if(_formKey.currentState!.validate()) {
+                        _handleLogin();
+                      }
+                    },
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all<Color>(const Color(0xff3B4AEE)),
+                      padding: WidgetStateProperty.all<EdgeInsets>(
+                        EdgeInsets.symmetric(vertical: 16, horizontal: 32), 
+                      ),
+                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8), 
+                        ),
+                      ),
+                    ),
+                    child: const Text(
+                      'Login',
+                      style: TextStyle(color: Colors.white), 
+                    ),
+                  ),
+        
+                  const SizedBox(height: 40),
+        
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text("Don't have an account?"),
+        
+                      const SizedBox(width: 1),
+        
+                      TextButton(
+                        onPressed: () {
+                          // Navigate to the login page
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => SignUpPage(),
+                            ),
+                          );
+                        },
+                        child: const Text('Sign up.'),
+                      ),
+                    ]
+                    
+                  )
+                ],
+              ),
             ),
           ),
         ),
