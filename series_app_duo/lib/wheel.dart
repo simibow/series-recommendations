@@ -435,6 +435,7 @@ class _MyWheelState extends State<MyWheel> {
     return SafeArea(
       child: Scaffold(
         body: Container(
+          constraints: BoxConstraints.expand(), // Ensures the gradient covers full height
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
@@ -459,7 +460,7 @@ class _MyWheelState extends State<MyWheel> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 23,
+                          fontSize: 24,
                         ),
                       ),
                     ),
@@ -472,6 +473,9 @@ class _MyWheelState extends State<MyWheel> {
                       style: TextStyle(fontWeight: FontWeight.w300, fontSize: 18),
                     ),
                   ),
+
+                  const SizedBox(height: 40),
+
                   Padding(
                     padding: const EdgeInsets.only(left: 10.0, right: 10.0),
                     child: isLoading
@@ -516,6 +520,9 @@ class _MyWheelState extends State<MyWheel> {
                       ),
                     
                   ),
+
+                  const SizedBox(height: 40),
+
                   ClipRRect( // Gif with rounded borders
                     borderRadius: BorderRadius.circular(20.0),
                     child: Image.asset(
@@ -716,9 +723,9 @@ class _WheelResultState extends State<WheelResult> {
                       width: 0.5, // Border width
                   ),),
                     onPressed: () {
-                    // Navigator.push(
-                    //   context, MaterialPageRoute(
-                    //     builder: (context) => WheelResult()));
+                    Navigator.push(
+                      context, MaterialPageRoute(
+                        builder: (context) => MyTimeOfDay()));
                   }, 
                   child: Text('Go back to homepage', style: TextStyle(color: Colors.black,))),
 

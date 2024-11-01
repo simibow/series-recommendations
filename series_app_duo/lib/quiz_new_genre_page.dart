@@ -27,38 +27,102 @@ class QuizNewGenrePage extends StatelessWidget {
           ),
         ),
         // page content
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text("So you want to watch something new? Do you know what genre you want to try?"),
-            ElevatedButton(
-              onPressed: () {
-                // Move to the next question
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => QuizSpecificGenrePage(quizAnswers: quizAnswers),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("So you want to watch something new? Do you know what genre you want to try?",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 80),
+                
+                TextButton(
+                  onPressed: () {
+                    // Move to the next question
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => QuizSpecificGenrePage(quizAnswers: quizAnswers),
+                      ),
+                    );
+                  },
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.all<Color>(const Color(0xff3B4AEE)),
+                    padding: WidgetStateProperty.all<EdgeInsets>(
+                      EdgeInsets.symmetric(vertical: 16, horizontal: 32), 
+                    ),
+                    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8), 
+                      ),
+                    ),
                   ),
-                );
-              },
-              child: Text("Yes, let me choose a specific one"),
-            ),
-        
-            const SizedBox(height: 20),
-        
-            ElevatedButton(
-              onPressed: () {
-                // Move to the next question without setting the genres yet
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => QuizKeywordPage(quizAnswers: quizAnswers),
+                  child: const Text(
+                    'Yes, let me choose a specific one',
+                    style: TextStyle(color: Colors.white), 
                   ),
-                );
-              },
-              child: Text("I don't know which genre"),
+                ),
+                // ElevatedButton(
+                //   onPressed: () {
+                //     // Move to the next question
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => QuizSpecificGenrePage(quizAnswers: quizAnswers),
+                //       ),
+                //     );
+                //   },
+                //   child: Text("Yes, let me choose a specific one"),
+                // ),
+            
+                const SizedBox(height: 20),
+
+                TextButton(
+                  onPressed: () {
+                    // Move to the next question without setting the genres yet
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => QuizKeywordPage(quizAnswers: quizAnswers),
+                      ),
+                    );
+                  },
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.all<Color>(const Color(0xff3B4AEE)),
+                    padding: WidgetStateProperty.all<EdgeInsets>(
+                      EdgeInsets.symmetric(vertical: 16, horizontal: 32), 
+                    ),
+                    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8), 
+                      ),
+                    ),
+                  ),
+                  child: const Text(
+                    "I don't know which genre",
+                    style: TextStyle(color: Colors.white), 
+                  ),
+                ),
+            
+                // ElevatedButton(
+                //   onPressed: () {
+                //     // Move to the next question without setting the genres yet
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => QuizKeywordPage(quizAnswers: quizAnswers),
+                //       ),
+                //     );
+                //   },
+                //   child: Text("I don't know which genre"),
+                // ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

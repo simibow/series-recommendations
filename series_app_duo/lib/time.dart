@@ -12,6 +12,7 @@ import 'user_quiz_answers_model.dart';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'wheel.dart';
 
 // This widget will display if it's evening to reccommend more relaxing/evening movies.
@@ -124,7 +125,15 @@ void checkHourTimer() {
   // Function for signing out the user
   void _signOut() async {
 
-    await _auth.signOut();
+    await _auth.signOut(); // sign out the user
+
+    setState(() { // reset the navigation flag to reset the popup behavior
+      _hasNavigated = false;
+    });
+
+    // Update login state in SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', false);
 
     Navigator.push( // once signed out, navigate to the splash screen
       context,
@@ -235,7 +244,7 @@ void checkHourTimer() {
                             borderRadius: BorderRadius.circular(50.0),
                             
                             child: Image.asset(
-                              "assets/random.avif",
+                              "assets/no-picture.jpg",
                               width: 100,
                               height: 100,
                               
@@ -916,15 +925,15 @@ class _MoviePageState extends State<MoviePage> {
   void initState() {
     super.initState();
     fetchTitleDetails(widget.id);
-    _controller = YoutubePlayerController(
-      initialVideoId: '8RBNHdG35WY', // Trying to embedd the ID of the mamma mia trailer, can be populated with API after ?
-      flags: YoutubePlayerFlags(
-        autoPlay: false,
-        mute: false,
-        enableCaption: false,
+    // _controller = YoutubePlayerController(
+    //   initialVideoId: '8RBNHdG35WY', // Trying to embedd the ID of the mamma mia trailer, can be populated with API after ?
+    //   flags: YoutubePlayerFlags(
+    //     autoPlay: false,
+    //     mute: false,
+    //     enableCaption: false,
       
-      ),
-    );
+    //   ),
+    // );
   }
 
   Future<void> fetchTitleDetails(int id) async {
@@ -935,7 +944,7 @@ class _MoviePageState extends State<MoviePage> {
     print("Fetching title details for id: $id");
     // Constructing the URL with parameters
     final url = Uri.parse(
-      '$apiUrl/$id/details/?apiKey=$apiKey',
+      '$apiUrl/$id/details/?apiKey=$apiKey&append_to_response=sources',
     );
     try {
       final response = await http.get(url);
@@ -944,10 +953,28 @@ class _MoviePageState extends State<MoviePage> {
         // Decode the JSON response
         final data = json.decode(response.body);
         print("Fetched title details: $data");
+        // Check for 'trailer' and 'trailer_thumbnail' keys
+        final trailer = data.containsKey('trailer') ? data['trailer'] : null;
+        final trailerThumbnail = data.containsKey('trailer_thumbnail') ? data['trailer_thumbnail'] : null;
+        final sources = data.containsKey('sources') ? data['sources'] : null;
+        final poster = data['poster'];
+
+        print("Trailer link fetched: $trailer, Trailer thumbnail link: $trailerThumbnail, sources: $sources");
 
         setState(() {
           titleDetails = data;
           isLoading = false;
+          if (trailer != null) {
+            final videoId = Uri.parse(trailer).queryParameters['v'];
+            _controller = YoutubePlayerController(
+              initialVideoId: videoId!,
+              flags: YoutubePlayerFlags(
+                autoPlay: false,
+                mute: false,
+                enableCaption: false,
+              ),
+            );
+          }
         });
       }
       else {
@@ -1045,12 +1072,31 @@ class _MoviePageState extends State<MoviePage> {
                       //   ),
                       //   width: MediaQuery.of(context).size.width,
                       // ),
-                      Image.network(
-                        titleDetails!['poster'], // Use the youtube trailer instead
-                        height: 250,
-                        fit: BoxFit.cover,
-                        width: MediaQuery.of(context).size.width,
-                      ),
+                      // Image.network(
+                      //   titleDetails!['poster'], // Use the youtube trailer instead
+                      //   height: 250,
+                      //   fit: BoxFit.cover,
+                      //   width: MediaQuery.of(context).size.width,
+                      // ),
+
+                      // Conditional rendering of YouTube player or poster image
+                      titleDetails!['trailer'] != null
+                        ? YoutubePlayer(
+                            controller: _controller,
+                            showVideoProgressIndicator: true,
+                            progressIndicatorColor: Color(0xFF3B4AEE),
+                            progressColors: const ProgressBarColors(
+                              playedColor: Color(0xFFFFFCA1),
+                              handleColor: Color(0xFFFFFCA1),
+                            ),
+                            width: MediaQuery.of(context).size.width,
+                          )
+                        : Image.network(
+                            titleDetails!['poster'],
+                            height: 250,
+                            fit: BoxFit.cover,
+                            width: MediaQuery.of(context).size.width,
+                          ),
           
                       Padding(
                         padding: const EdgeInsets.only(top:2.0, bottom: 2.0),
@@ -1184,22 +1230,28 @@ class _MoviePageState extends State<MoviePage> {
                             ),
                           ),
                           // Display each genre
-                          for (var genre in titleDetails!['genre_names'] ?? [])
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(3),
-                                  color: Color(0xFFFFFCA1),
-                                ),
-                                child: Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(3.0),
-                                    child: Text(genre),
+                          Wrap(
+                            spacing: 8.0, // Space between the genre containers horizontally
+                            runSpacing: 4.0, // Space between the genre containers vertically
+                            children: [
+                              for (var genre in titleDetails!['genre_names'] ?? [])
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(3),
+                                      color: const Color(0xFFFFFCA1),
+                                    ),
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(3.0),
+                                        child: Text(genre),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -1252,7 +1304,7 @@ class _MoviePageState extends State<MoviePage> {
                                     children: [
                                       Align(
                                         alignment: Alignment.centerLeft,
-                                        child: Text('48holly_mo', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                        child: Text('@48holly_mo', style: TextStyle(fontWeight: FontWeight.bold),)),
                                                           
                                       Text('This movie changed my life. I got so moved by the amazing story that I left the job I hated! YOLO ')
                                     ],
@@ -1281,7 +1333,7 @@ class _MoviePageState extends State<MoviePage> {
                                     children: [
                                       Align(
                                         alignment: Alignment.centerLeft,
-                                        child: Text('grandeMovieFan', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                        child: Text('@grandeMovieFan', style: TextStyle(fontWeight: FontWeight.bold),)),
                                                           
                                       Text('Absolutely love this movie, you have to see it!!!! <3')
                                     ],

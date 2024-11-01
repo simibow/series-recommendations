@@ -32,6 +32,7 @@ class QuizKeywordPage extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: false, 
       appBar: AppBar(backgroundColor: const Color(0xFFDEECFB), title: const Text("Recommendation quiz"),
+      scrolledUnderElevation: 0, // Prevent elevation changes when scrolling so that the app bar does not change color
       ),
       body: Container(
         // background color
@@ -43,37 +44,115 @@ class QuizKeywordPage extends StatelessWidget {
           ),
         ),
         // page content
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text("Choose the keyword that best represents how you want to feel!"),
-        
-            const SizedBox(height: 20),
-        
-            Expanded(
-              child: ListView.builder(
-                itemCount: keywordGenreMap.keys.length,
-                itemBuilder: (context, index) {
-                  String keyword = keywordGenreMap.keys.elementAt(index);
-                  return ListTile(
-                    title: Text(keyword),
-                    onTap: () {
-                      // Update quizAnswers with mapped genres based on selected keyword
-                      quizAnswers.genres = keywordGenreMap[keyword]!;
-        
-                      // Navigate to the next screen
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => QuizContentPreferencePage(quizAnswers: quizAnswers),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min, // Allow Column to adapt to its content size
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Choose the keyword that best represents how you want to feel!",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+            
+                const SizedBox(height: 80),
+            
+                // Expanded(
+                //   child: ListView.builder(
+                //     itemCount: keywordGenreMap.keys.length,
+                //     itemBuilder: (context, index) {
+                //       String keyword = keywordGenreMap.keys.elementAt(index);
+                //       // return ListTile(
+                //       //   title: Text(keyword),
+                //       //   onTap: () {
+                //       //     // Update quizAnswers with mapped genres based on selected keyword
+                //       //     quizAnswers.genres = keywordGenreMap[keyword]!;
+                              
+                //       //     // Navigate to the next screen
+                //       //     Navigator.push(
+                //       //       context,
+                //       //       MaterialPageRoute(
+                //       //         builder: (context) => QuizContentPreferencePage(quizAnswers: quizAnswers),
+                //       //       ),
+                //       //     );
+                //       //   },
+                //       // );
+                //       return Padding(
+                //         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0), 
+                //         child: GestureDetector(
+                //           onTap: () {
+                //             // Update quizAnswers with mapped genres based on selected keyword
+                //             quizAnswers.genres = keywordGenreMap[keyword]!;
+
+                //             // Navigate to the next screen
+                //             Navigator.push(
+                //               context,
+                //               MaterialPageRoute(
+                //                 builder: (context) => QuizContentPreferencePage(quizAnswers: quizAnswers),
+                //               ),
+                //             );
+                //           },
+                //           child: Container(
+                //             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), 
+                //             decoration: BoxDecoration(
+                //               color: const Color(0xff3B4AEE), 
+                //               borderRadius: BorderRadius.circular(10), 
+                //             ),
+                //             child: Text(
+                //               keyword,
+                //               style: const TextStyle(
+                //                 fontSize: 16,
+                //                 color: Colors.white, 
+                //               ),
+                //             ),
+                //           ),
+                //         ),
+                //       );
+                //     },
+                //   ),
+                // ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Wrap(
+                      spacing: 20, // Horizontal space between buttons
+                      runSpacing: 20, // Vertical space between rows of buttons
+                      children: keywordGenreMap.keys.map((keyword) {
+                        return GestureDetector(
+                          onTap: () {
+                            // Update quizAnswers with mapped genres based on selected keyword
+                            quizAnswers.genres = keywordGenreMap[keyword]!;
+
+                            // Navigate to the next screen
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => QuizContentPreferencePage(quizAnswers: quizAnswers),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xff3B4AEE),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              keyword,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

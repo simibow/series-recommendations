@@ -56,12 +56,15 @@ class _QuizFirstPageState extends State<QuizFirstPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text("Hi, $displayedName! Do you want to watch one of your favorite genres or try something new?", 
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
                 ),
+
                 const SizedBox(height: 80),
-                ElevatedButton(
+
+                TextButton(
                   onPressed: () async {
-                    await widget.quizAnswers.userChoosesFavoriteGenres();
+                    await widget.quizAnswers.userChoosesFavoriteGenres(); // select the user's favorite genres
                     // Move to the next question
                     Navigator.push(
                       context,
@@ -70,12 +73,39 @@ class _QuizFirstPageState extends State<QuizFirstPage> {
                       ),
                     );
                   },
-                  child: Text("Favorite Genres"),
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.all<Color>(const Color(0xff3B4AEE)),
+                    padding: WidgetStateProperty.all<EdgeInsets>(
+                      EdgeInsets.symmetric(vertical: 16, horizontal: 32), 
+                    ),
+                    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8), 
+                      ),
+                    ),
+                  ),
+                  child: const Text(
+                    'Favorite Genres',
+                    style: TextStyle(color: Colors.white), 
+                  ),
                 ),
+                // ElevatedButton(
+                //   onPressed: () async {
+                //     await widget.quizAnswers.userChoosesFavoriteGenres();
+                //     // Move to the next question
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => QuizContentPreferencePage(quizAnswers: widget.quizAnswers),
+                //       ),
+                //     );
+                //   },
+                //   child: Text("Favorite Genres"),
+                // ),
             
                 const SizedBox(height: 20),
-            
-                ElevatedButton(
+
+                TextButton(
                   onPressed: () {
                     // Move to the next question without setting the genres yet
                     Navigator.push(
@@ -85,8 +115,35 @@ class _QuizFirstPageState extends State<QuizFirstPage> {
                       ),
                     );
                   },
-                  child: Text("Try a New Genre"),
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.all<Color>(const Color(0xff3B4AEE)),
+                    padding: WidgetStateProperty.all<EdgeInsets>(
+                      EdgeInsets.symmetric(vertical: 16, horizontal: 32), 
+                    ),
+                    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8), 
+                      ),
+                    ),
+                  ),
+                  child: const Text(
+                    'Try a New Genre',
+                    style: TextStyle(color: Colors.white), 
+                  ),
                 ),
+            
+                // ElevatedButton(
+                //   onPressed: () {
+                //     // Move to the next question without setting the genres yet
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => QuizNewGenrePage(quizAnswers: widget.quizAnswers),
+                //       ),
+                //     );
+                //   },
+                //   child: Text("Try a New Genre"),
+                // ),
               ],
             ),
           ),
