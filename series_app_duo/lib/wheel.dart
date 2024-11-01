@@ -214,18 +214,29 @@ class _MyWheelState extends State<MyWheel> {
 
     // Turn the params into appropriate form for the API request
     String genresParam = randomGenreId.toString(); // e.g. 33
-    String typesParam = contentType.join(','); // e.g tv_series, movies
+    // String typesParam = contentType.join(','); // e.g tv_series, movies
     String platformsParam = platformIds.join(','); // e.g. 203, 157
-    final int limit = 2;
-    print("API request params: genre: $genreIds, content: $typesParam, platforms: $platformsParam");
+    final int limit = 2; // how many titles to fetch
 
-    // Constructing the URL with parameters
-    final url = Uri.parse(
-      '$apiUrl?apiKey=$apiKey&genres=$genresParam&types=$typesParam&source_ids=$platformsParam&limit=$limit',
-    );
+    // Only add `types` parameter if contentType is not "either"
+    String url; // the API url
+    if (contentType.contains("either")) {
+      url = '$apiUrl?apiKey=$apiKey&genres=$genresParam&source_ids=$platformsParam&limit=$limit';
+    } else {
+      String typesParam = contentType.join(',');
+      url = '$apiUrl?apiKey=$apiKey&genres=$genresParam&types=$typesParam&source_ids=$platformsParam&limit=$limit';
+    }
+
+    print("API request URL: $url");
+    // print("API request params: genre: $genreIds, content: $typesParam, platforms: $platformsParam");
+
+    // // Constructing the URL with parameters
+    // final url = Uri.parse(
+    //   '$apiUrl?apiKey=$apiKey&genres=$genresParam&types=$typesParam&source_ids=$platformsParam&limit=$limit',
+    // );
 
     try {
-      final response = await http.get(url);
+      final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200) {
         // Decode the JSON response

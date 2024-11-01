@@ -30,38 +30,51 @@ class QuizKeywordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Recommendation quiz")),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text("Choose the keyword that best represents how you want to feel!"),
-
-          const SizedBox(height: 20),
-
-          Expanded(
-            child: ListView.builder(
-              itemCount: keywordGenreMap.keys.length,
-              itemBuilder: (context, index) {
-                String keyword = keywordGenreMap.keys.elementAt(index);
-                return ListTile(
-                  title: Text(keyword),
-                  onTap: () {
-                    // Update quizAnswers with mapped genres based on selected keyword
-                    quizAnswers.genres = keywordGenreMap[keyword]!;
-
-                    // Navigate to the next screen
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => QuizContentPreferencePage(quizAnswers: quizAnswers),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+      resizeToAvoidBottomInset: false, 
+      appBar: AppBar(backgroundColor: const Color(0xFFDEECFB), title: const Text("Recommendation quiz"),
+      ),
+      body: Container(
+        // background color
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
-        ],
+        ),
+        // page content
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text("Choose the keyword that best represents how you want to feel!"),
+        
+            const SizedBox(height: 20),
+        
+            Expanded(
+              child: ListView.builder(
+                itemCount: keywordGenreMap.keys.length,
+                itemBuilder: (context, index) {
+                  String keyword = keywordGenreMap.keys.elementAt(index);
+                  return ListTile(
+                    title: Text(keyword),
+                    onTap: () {
+                      // Update quizAnswers with mapped genres based on selected keyword
+                      quizAnswers.genres = keywordGenreMap[keyword]!;
+        
+                      // Navigate to the next screen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => QuizContentPreferencePage(quizAnswers: quizAnswers),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

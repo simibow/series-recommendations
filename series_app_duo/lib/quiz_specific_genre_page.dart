@@ -32,36 +32,49 @@ class _QuizSpecificGenrePageState extends State<QuizSpecificGenrePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Recommendation quiz")),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text("Okay, choose which genre you want to try!"),
-          Expanded(
-            child: Container(
-              child: filteredGenres.isNotEmpty
-                ? ListView.builder(
-                    itemCount: filteredGenres.length,
-                    itemBuilder: (context, index) {
-                      return ListTile(
-                        title: Text(filteredGenres[index]),
-                        onTap: () {
-                          widget.quizAnswers.genres.add(filteredGenres[index]); // Store selected genre in the user answers object
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => QuizContentPreferencePage(quizAnswers: widget.quizAnswers),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  )
-                : CircularProgressIndicator(),
-            ),
+      resizeToAvoidBottomInset: false, 
+      appBar: AppBar(backgroundColor: const Color(0xFFDEECFB), title: const Text("Recommendation quiz"),
+      ),
+      body: Container(
+        // background color
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
-          
-        ],
+        ),
+        // page content
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text("Okay, choose which genre you want to try!"),
+            Expanded(
+              child: Container(
+                child: filteredGenres.isNotEmpty
+                  ? ListView.builder(
+                      itemCount: filteredGenres.length,
+                      itemBuilder: (context, index) {
+                        return ListTile(
+                          title: Text(filteredGenres[index]),
+                          onTap: () {
+                            widget.quizAnswers.genres.add(filteredGenres[index]); // Store selected genre in the user answers object
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => QuizContentPreferencePage(quizAnswers: widget.quizAnswers),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    )
+                  : CircularProgressIndicator(),
+              ),
+            ),
+            
+          ],
+        ),
       ),
     );
   }

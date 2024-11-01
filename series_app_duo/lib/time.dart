@@ -4,9 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'dart:async';
 import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'login_page.dart';
+import 'quiz_first_page.dart';
+import 'user_quiz_answers_model.dart';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'wheel.dart';
 
 // This widget will display if it's evening to reccommend more relaxing/evening movies.
 
@@ -17,25 +23,69 @@ class MyTimeOfDay extends StatefulWidget {
   State<MyTimeOfDay> createState() => _MyTimeOfDayState();
 }
 
-class _MyTimeOfDayState extends State<MyTimeOfDay> {
+class _MyTimeOfDayState extends State<MyTimeOfDay> with WidgetsBindingObserver {
 
   Timer? _timer;
   bool _hasNavigated = false; // Flag to track if we've already navigated
   bool _isColumn1Visible = false; // To track the visibility of the column
   bool _Column2 = false; // To track if the other column should be shown
+  final UserQuizAnswers quizAnswers = UserQuizAnswers (
+    genres: [],
+    contentType: [],
+  );
+  Map<String, dynamic>? userData; // Variable to store user data
+  final FirebaseAuth _auth = FirebaseAuth.instance; // create an instance of the Firebase SDK
 
 void checkHour() {
+  print("Checking time");
   DateTime now = DateTime.now(); // Define the current time
 
-  if (now.hour >= 19 && !_hasNavigated) { // If the hour is 19 or later and we aren't in the page
-    _hasNavigated = true;
-      // Display the new window if it is after 19:00
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const WindowGettingDark()),
-      );
-    }
+  if (now.hour >= 19 && !_hasNavigated && ModalRoute.of(context)?.isCurrent == true) { // If the hour is 19 or later and we haven't navigated
+    _hasNavigated = true; // Set flag to true to avoid re-navigating
+    print("Night and on MyTimeOfDay, opening popup");
+
+    // Display the new window if it is after 19:00
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const WindowGettingDark()),
+    ).then((_) {
+        // Reset _hasNavigated after returning to MyTimeOfDay
+        _hasNavigated = false;
+      }
+    );
+  }
+
+  // if (now.hour >= 19 && !_hasNavigated) { // If the hour is 19 or later and we aren't in the page
+  //   print("Night and has not navigated");
+  //   // Get the current route and check if it’s the homepage
+  //   bool isOnHomePage = ModalRoute.of(context)?.settings.name == 'MyTimeOfDay';
+  //   if (isOnHomePage) {
+  //     _hasNavigated = true;
+  //     print("user is on home page, opening popup");
+  //     // Display the new window if it is after 19:00
+  //     Navigator.push(
+  //       context,
+  //       MaterialPageRoute(builder: (context) => const WindowGettingDark()),
+  //     );
+  //   }
+  //   // _hasNavigated = true;
+  //   // // Display the new window if it is after 19:00
+  //   // Navigator.push(
+  //   //   context,
+  //   //   MaterialPageRoute(builder: (context) => const WindowGettingDark()),
+  //   // );
+  // }
 }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Reset navigation flag if the user returns to MyTimeOfDay
+    if (ModalRoute.of(context)?.isCurrent == true) {
+      _hasNavigated = false;
+    }
+  }
 
 void checkHourTimer() {
   _timer = Timer.periodic(Duration(minutes:1), (timer) {
@@ -46,6 +96,8 @@ void checkHourTimer() {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    getUserProfileData(); // Fetch user data on initialization
     checkHourTimer();
       _isColumn1Visible = true;  // Make the column visible by default
 
@@ -55,6 +107,31 @@ void checkHourTimer() {
   void dispose() {
     _timer?.cancel(); // Cancel the timer when the widget is disposed
     super.dispose();
+  }
+
+  // Get the user data like name and username in order to display it on the homepage
+  Future<void> getUserProfileData() async {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+
+    if (userDoc.exists) {
+      setState(() {
+        userData = userDoc.data() as Map<String, dynamic>?; // Store the data and trigger rebuild
+      });
+    }
+  }
+
+  // Function for signing out the user
+  void _signOut() async {
+
+    await _auth.signOut();
+
+    Navigator.push( // once signed out, navigate to the splash screen
+      context,
+      MaterialPageRoute(
+        builder: (context) => MyHomePage(title: "Watch me")
+      ),
+    );
   }
 
    // Function to toggle the visibility of the column
@@ -78,6 +155,33 @@ void checkHourTimer() {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: const Color(0xFFDEECFB),
+          actions: [
+            // Create a dropdown menu for the settings
+            // Log out button
+            PopupMenuButton<String>(
+              icon: Icon(Icons.settings, color: Colors.black, size: 24.0),
+              onSelected: (value) {
+                if (value == 'sign_out') {
+                  _signOut();
+                }
+              },
+              itemBuilder: (BuildContext context) => [
+                const PopupMenuItem<String>(
+                  value: 'sign_out',
+                  child: Row(
+                    children: [
+                      Icon(Icons.logout, color: Colors.black),
+                      SizedBox(width: 10),
+                      Text("Sign Out"),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -143,16 +247,16 @@ void checkHourTimer() {
                           mainAxisAlignment: MainAxisAlignment.center, // Centers the texts inside the Column
                           children: [
                             Text(
-                              'John',
-                              style: TextStyle(
+                              userData != null ? '${userData!['displayName']}' : 'Loading...',
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black,
                                 fontSize: 20,
                               ),
                             ),
                             Text(
-                              '@johnhotcool',
-                              style: TextStyle(
+                              userData != null ? '@${userData!['username']}' : 'Loading...',
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 13,
                               ),
@@ -257,7 +361,14 @@ void checkHourTimer() {
                     
                       children: [
                         GestureDetector(
-                          onTap: (){}, // The opening of page functionality will be here
+                          onTap: (){ // Open the Quiz page
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => QuizFirstPage(quizAnswers: quizAnswers),
+                              ),
+                            );
+                          },
                           child: Padding(
                             padding: const EdgeInsets.all(20.0),
                             child: Container(
@@ -267,17 +378,19 @@ void checkHourTimer() {
                               ),
                               height: 100,
                               
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
+                              child: const Padding(
+                                padding: EdgeInsets.all(8.0),
                                 child: Row(
                                   mainAxisAlignment:MainAxisAlignment.start,
                                   children: [
                                     Expanded(
                                       flex:8,
                                       child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start, // !Align text to the start
                                         children: [
-                                          Text('Recommendation Test', style: TextStyle(fontWeight: FontWeight.bold),),
-                                          Text('Let [character/assistant name] help you decide what to watch next!')
+                                          Text('Recommendation Quiz', style: TextStyle(fontWeight: FontWeight.bold),),
+                                          SizedBox(height: 4), // !Add spacing between title and description
+                                          Text('Let us help you decide what to watch next by answering some questions!')
                                         ],
                                       ),
                                     ),
@@ -293,7 +406,17 @@ void checkHourTimer() {
                         ),
                         
                         GestureDetector(
-                          onTap: (){}, // The opening of page functionality will be here
+                          onTap: () async { // Open the Wheel page
+                            await quizAnswers.userChoosesFavoriteGenres();
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => MyWheel(quizAnswers: 
+                                UserQuizAnswers(genres: quizAnswers.genres, contentType: ['either']),
+                              ),
+                              ),
+                            );
+                          }, 
                           child: Padding(
                             padding: const EdgeInsets.all(20.0),
                             child: Container(
@@ -313,7 +436,7 @@ void checkHourTimer() {
                                       child: Column(
                                         children: [
                                           Text('Spin the wheel', style: TextStyle(fontWeight: FontWeight.bold),),
-                                          Text('Feeling experimental? Let luck decide for you!')
+                                          Text('Let luck decide what to watch among your favorite genres!')
                                         ],
                                       ),
                                     ),
@@ -618,9 +741,9 @@ class WindowGettingDark extends StatelessWidget {
                             side: BorderSide(width: 0.5, color: Colors.black), 
                             backgroundColor: Color(0xFF3B4AEE )),
                           onPressed: () {
-                          // Navigator.push(
-                          //   context, MaterialPageRoute(
-                          //     builder: (context) => WheelResult()));
+                          Navigator.push(
+                            context, MaterialPageRoute(
+                              builder: (context) => MyTimeOfDay()));
                         }, 
                         child: Text('Open homepage', style: TextStyle(color: Colors.white,),)),
                       ],

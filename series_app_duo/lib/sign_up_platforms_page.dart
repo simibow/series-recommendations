@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'homepage_test_page.dart';
+import 'time.dart';
 
 Future<void> saveLoginState() async {
   final prefs = await SharedPreferences.getInstance();
@@ -72,11 +73,11 @@ class _SignUpPlatformsPageState extends State<SignUpPlatformsPage> {
       // save the login state so that the user doesn't have to login every time
       saveLoginState();
 
-      // Navigate to the test homepage
+      // Navigate to the homepage
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => HomepageTestPage(), // !!! replace here with the real one
+          builder: (context) => MyTimeOfDay(), 
         ),
       );
     } catch (e) {

@@ -56,8 +56,7 @@ class QuizContentPreferencePage extends StatelessWidget {
             onPressed: () {
               // Select both movies and TV series as the user answer
               quizAnswers.contentType.clear(); // Clear existing content types if any
-              quizAnswers.contentType.add('movie');
-              quizAnswers.contentType.add('tv_series');
+              quizAnswers.contentType.add('either');
               Navigator.push(
                 context,
                 MaterialPageRoute(
