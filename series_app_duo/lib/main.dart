@@ -123,49 +123,48 @@ class _MyHomePageState extends State<MyHomePage> {
         
               const SizedBox(height: 20),
         
-              // LATER REMOVE THESE AND MOVE THEM TO HOMEPAGE
-              ElevatedButton(
-                child: const Text(
-                  'Sign up'
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SignUpPage(),
-                    ),
-                  );
-                },
-              ),
+              // ElevatedButton(
+              //   child: const Text(
+              //     'Sign up'
+              //   ),
+              //   onPressed: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder: (context) => SignUpPage(),
+              //       ),
+              //     );
+              //   },
+              // ),
         
-              const SizedBox(height: 20),
+              // const SizedBox(height: 20),
         
-              ElevatedButton(
-                child: const Text(
-                  'Log in'
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => LoginPage(),
-                    ),
-                  );
-                },
-              ),
-              ElevatedButton(
-                child: const Text(
-                  'Time of day'
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MyTimeOfDay(),
-                    ),
-                  );
-                },
-              ),
+              // ElevatedButton(
+              //   child: const Text(
+              //     'Log in'
+              //   ),
+              //   onPressed: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder: (context) => LoginPage(),
+              //       ),
+              //     );
+              //   },
+              // ),
+              // ElevatedButton(
+              //   child: const Text(
+              //     'Time of day'
+              //   ),
+              //   onPressed: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder: (context) => MyTimeOfDay(),
+              //       ),
+              //     );
+              //   },
+              // ),
               // ElevatedButton(
               //   child: const Text(
               //     'Wheel'

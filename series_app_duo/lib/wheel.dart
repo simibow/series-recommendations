@@ -216,7 +216,7 @@ class _MyWheelState extends State<MyWheel> {
     String genresParam = randomGenreId.toString(); // e.g. 33
     // String typesParam = contentType.join(','); // e.g tv_series, movies
     String platformsParam = platformIds.join(','); // e.g. 203, 157
-    final int limit = 2; // how many titles to fetch
+    final int limit = 8; // how many titles to fetch
 
     // Only add `types` parameter if contentType is not "either"
     String url; // the API url

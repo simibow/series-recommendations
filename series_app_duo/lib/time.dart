@@ -920,10 +920,33 @@ class _MoviePageState extends State<MoviePage> {
   // Map to store the title details
   Map<String, dynamic>? titleDetails;
   bool isLoading = true;
+  // store the streaming platforms
+  List<dynamic> preferredSources = [];
+  List<dynamic> matchedSources = [];
+
+    // Map of platform names and their respective icon paths
+  final Map<String, String> platformIcons = {
+    "Netflix": "assets/icons/netflix.png",
+    "Hulu": "assets/icons/hulu.webp",
+    "Max": "assets/icons/max.webp",
+    "Prime Video": "assets/icons/prime_video.png",
+    "Disney+": "assets/icons/disney_plus.jpg",
+    "AppleTV+": "assets/icons/apple_tv_plus.png",
+    "BBC iPlayer": "assets/icons/bbc_iplayer.png",
+    "Hayu": "assets/icons/hayu.jpg",
+    "Paramount+": "assets/icons/paramount_plus.svg",
+    "Showtime": "assets/icons/showtime.png",
+    "Youtube Premium": "assets/icons/youtube_premium.webp",
+    "Crunchyroll Premium": "assets/icons/crunchyroll.webp",
+    "Crunchyroll": "assets/icons/crunchyroll.webp",
+    "Funimation": "assets/icons/funimation.png",
+    "TLC GO": "assets/icons/tlc_go.png",
+  };
 
   @override
   void initState() {
     super.initState();
+    fetchUserPreferredSources();
     fetchTitleDetails(widget.id);
     // _controller = YoutubePlayerController(
     //   initialVideoId: '8RBNHdG35WY', // Trying to embedd the ID of the mamma mia trailer, can be populated with API after ?
@@ -936,6 +959,16 @@ class _MoviePageState extends State<MoviePage> {
     // );
   }
 
+  // Fetch the streaming platforms of the authenticated user from Firestore
+  Future<void> fetchUserPreferredSources() async {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    setState(() {
+      preferredSources = userDoc['streamingPlatforms']; 
+    });
+  }
+
+  // Fetch the details for the recommended title
   Future<void> fetchTitleDetails(int id) async {
 
     final String apiKey = 'GcTk6X8lq019Wa80cY5DUgYYlc0dfiu4BFL8RQVd'; 
@@ -976,6 +1009,8 @@ class _MoviePageState extends State<MoviePage> {
             );
           }
         });
+
+        matchSources();
       }
       else {
         print('Failed to fetch title details. Status code: ${response.statusCode}');
@@ -983,10 +1018,25 @@ class _MoviePageState extends State<MoviePage> {
     } catch (e) {
       print('Error occurred fetching title details: $e');
     }
-    // setState(() {
-    //   titleDetails = details;
-    //   isLoading = false;
-    // });
+  }
+
+  // Create a list of matching streaming platforms of the user's preffered ones and the ones that the title is available on
+  void matchSources() {
+    if (titleDetails != null) {
+      List<dynamic> sources = titleDetails!['sources'] ?? [];
+      Set<String> uniquePlatformNames = {}; // Set to keep track of unique platforms
+
+      // Filter sources based on user preferences and unique platform names
+      for (var source in sources) {
+        String sourceName = source['name'];
+        if (preferredSources.contains(sourceName) && !uniquePlatformNames.contains(sourceName)) {
+          uniquePlatformNames.add(sourceName);
+          matchedSources.add(source);
+        }
+      }
+      print("Unique platforms found: $uniquePlatformNames");
+      print("Matched sources: $matchedSources");
+    }
   }
 
   @override
@@ -1131,36 +1181,91 @@ class _MoviePageState extends State<MoviePage> {
                       ),
           
                     Padding(
-                      padding: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(16.0),
                       child: Text(titleDetails!['plot_overview'] ?? 'Plot overview not available',
                       textAlign: TextAlign.justify,),
                     ),
                     
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row( 
-                        mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right:8.0),
-                            child: Text('Where to watch?', style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16
-                            ),),
-                          ),
-                          // REPLACE WITH SOURCES
-                          Image.asset("assets/netflix.png", width: 20, height: 20,)
+                    // Padding(
+                    //   padding: const EdgeInsets.all(8.0),
+                    //   child: Row( 
+                    //     mainAxisAlignment: MainAxisAlignment.start,
+                    //       children: [
+                    //       Padding(
+                    //         padding: const EdgeInsets.only(right:8.0),
+                    //         child: Text('Where to watch?', style: TextStyle(
+                    //           fontWeight: FontWeight.bold,
+                    //           fontSize: 16
+                    //         ),),
+                    //       ),
+                    //       // REPLACE WITH SOURCES
+                    //       Image.asset("assets/icons/netflix.png", width: 20, height: 20,)
                                 
-                        ],),
+                    //     ],),
+                    // ),
+
+                    // Display matched sources with icons
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8.0),
+                            child: Text(
+                              'Platforms',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                          ),
+                          // Display each platform
+                          Align(
+                            alignment: AlignmentDirectional.topStart, // Align Wrap contents to the left
+                            child: Wrap(
+                              spacing: 8.0,
+                              runSpacing: 8.0, // Space between rows of items
+                              children: matchedSources.map<Widget>((source) {
+                                String sourceName = source['name'];
+                                String? iconPath = platformIcons[sourceName];
+                            
+                                // Only display if the icon path exists
+                                if (iconPath != null) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: Color(0xFFFFFCA1), // Card background color
+                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset(
+                                          iconPath,
+                                          width: 24, // Icon size
+                                          height: 24,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(sourceName), // Platform name
+                                      ],
+                                    ),
+                                  );
+                                } else {
+                                  return SizedBox(); // Return an empty widget if icon path is not found
+                                }
+                              }).toList(),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    
           
                     Padding(
-                      padding: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(16.0),
                       child: Row( 
                         mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right:8.0),
+                          const Padding(
+                            padding: EdgeInsets.only(right:8.0),
                             child: Text('Rating', style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16
@@ -1178,79 +1283,38 @@ class _MoviePageState extends State<MoviePage> {
                                 
                         ],),
                     ),
-          
-                    // Padding(
-                    //   padding: const EdgeInsets.all(8.0),
-                    //   child: Row( 
-                    //     mainAxisAlignment: MainAxisAlignment.start,
-                    //       children: [
-                    //       Padding(
-                    //         padding: const EdgeInsets.only(right: 8.0),
-                    //         child: Text('Genres', style: TextStyle(
-                    //           fontWeight: FontWeight.bold,
-                    //           fontSize: 16
-                    //         ),),
-                    //       ),
 
-                    //       Padding(
-                    //         padding: const EdgeInsets.only(right:8.0),
-                    //         child: Container(
-                    //           decoration: BoxDecoration(
-                    //             borderRadius: BorderRadius.circular(3),
-                    //             color: Color(0xFFFFFCA1)
-                    //           ),
-                    //           child: Center(child: Padding(
-                    //             padding: const EdgeInsets.all(3.0),
-                    //             child: Text('Musical'),
-                    //           ))),
-                    //       ),
-
-                    //       Container(
-                    //         decoration: BoxDecoration(
-                    //           borderRadius: BorderRadius.circular(3),
-                    //           color: Color(0xFFFFFCA1)
-                    //         ),
-                    //         child: Center(child: Padding(
-                    //           padding: const EdgeInsets.all(3.0),
-                    //           child: Text('Feel good'),
-                    //         ))),
-                                
-                    //     ],),
-                    // ),
+                    // Genres of the title
                     Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8.0),
                             child: Text(
                               'Genres',
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                           ),
                           // Display each genre
-                          Wrap(
-                            spacing: 8.0, // Space between the genre containers horizontally
-                            runSpacing: 4.0, // Space between the genre containers vertically
-                            children: [
-                              for (var genre in titleDetails!['genre_names'] ?? [])
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: Container(
+                          Align(
+                            alignment: AlignmentDirectional.topStart, // Align Wrap contents to the left
+                            child: Wrap(
+                              spacing: 8.0, // Space between the genre containers horizontally
+                              runSpacing: 4.0, // Space between the genre containers vertically
+                              children: [
+                                for (var genre in titleDetails!['genre_names'] ?? [])
+                                  Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(3),
                                       color: const Color(0xFFFFFCA1),
                                     ),
-                                    child: Center(
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(3.0),
-                                        child: Text(genre),
-                                      ),
-                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                                    child: Text(genre),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -1285,7 +1349,7 @@ class _MoviePageState extends State<MoviePage> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.all(15.0),
+                              padding: const EdgeInsets.all(16.0),
                               child: Container(
                                 width: 300,
                                 height: 150,
