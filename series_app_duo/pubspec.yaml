@@ -44,6 +44,8 @@ dependencies:
   youtube_player_flutter: ^9.1.1
   pedometer: ^4.0.2
   permission_handler: ^11.3.1
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -76,7 +78,6 @@ flutter:
     - assets/giphy.webp
     - assets/sound.mp3
     - assets/Mamma.jpeg
-    - assets/netflix.png
     - assets/random.avif
     - assets/title1.avif
     - assets/title2.jpg
@@ -88,6 +89,9 @@ flutter:
     - assets/title8.png
     - assets/title9.jpg
     - assets/title10.jpg
+    - assets/video-icon.png
+    - assets/no-picture.jpg
+    - assets/icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

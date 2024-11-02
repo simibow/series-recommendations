@@ -1,11 +1,19 @@
 import 'dart:math';
-
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'dart:async';
+import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'login_page.dart';
+import 'quiz_first_page.dart';
+import 'user_quiz_answers_model.dart';
 import 'main.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'wheel.dart';
 
 // This widget will display if it's evening to reccommend more relaxing/evening movies.
 
@@ -16,25 +24,69 @@ class MyTimeOfDay extends StatefulWidget {
   State<MyTimeOfDay> createState() => _MyTimeOfDayState();
 }
 
-class _MyTimeOfDayState extends State<MyTimeOfDay> {
+class _MyTimeOfDayState extends State<MyTimeOfDay> with WidgetsBindingObserver {
 
   Timer? _timer;
   bool _hasNavigated = false; // Flag to track if we've already navigated
   bool _isColumn1Visible = false; // To track the visibility of the column
   bool _Column2 = false; // To track if the other column should be shown
+  final UserQuizAnswers quizAnswers = UserQuizAnswers (
+    genres: [],
+    contentType: [],
+  );
+  Map<String, dynamic>? userData; // Variable to store user data
+  final FirebaseAuth _auth = FirebaseAuth.instance; // create an instance of the Firebase SDK
 
 void checkHour() {
+  print("Checking time");
   DateTime now = DateTime.now(); // Define the current time
 
-  if (now.hour >= 19 && !_hasNavigated) { // If the hour is 19 or later and we aren't in the page
-    _hasNavigated = true;
-      // Display the new window if it is after 19:00
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const WindowGettingDark()),
-      );
-    }
+  if (now.hour >= 19 && !_hasNavigated && ModalRoute.of(context)?.isCurrent == true) { // If the hour is 19 or later and we haven't navigated
+    _hasNavigated = true; // Set flag to true to avoid re-navigating
+    print("Night and on MyTimeOfDay, opening popup");
+
+    // Display the new window if it is after 19:00
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const WindowGettingDark()),
+    ).then((_) {
+        // Reset _hasNavigated after returning to MyTimeOfDay
+        _hasNavigated = false;
+      }
+    );
+  }
+
+  // if (now.hour >= 19 && !_hasNavigated) { // If the hour is 19 or later and we aren't in the page
+  //   print("Night and has not navigated");
+  //   // Get the current route and check if it’s the homepage
+  //   bool isOnHomePage = ModalRoute.of(context)?.settings.name == 'MyTimeOfDay';
+  //   if (isOnHomePage) {
+  //     _hasNavigated = true;
+  //     print("user is on home page, opening popup");
+  //     // Display the new window if it is after 19:00
+  //     Navigator.push(
+  //       context,
+  //       MaterialPageRoute(builder: (context) => const WindowGettingDark()),
+  //     );
+  //   }
+  //   // _hasNavigated = true;
+  //   // // Display the new window if it is after 19:00
+  //   // Navigator.push(
+  //   //   context,
+  //   //   MaterialPageRoute(builder: (context) => const WindowGettingDark()),
+  //   // );
+  // }
 }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Reset navigation flag if the user returns to MyTimeOfDay
+    if (ModalRoute.of(context)?.isCurrent == true) {
+      _hasNavigated = false;
+    }
+  }
 
 void checkHourTimer() {
   _timer = Timer.periodic(Duration(minutes:1), (timer) {
@@ -45,6 +97,8 @@ void checkHourTimer() {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    getUserProfileData(); // Fetch user data on initialization
     checkHourTimer();
       _isColumn1Visible = true;  // Make the column visible by default
 
@@ -54,6 +108,39 @@ void checkHourTimer() {
   void dispose() {
     _timer?.cancel(); // Cancel the timer when the widget is disposed
     super.dispose();
+  }
+
+  // Get the user data like name and username in order to display it on the homepage
+  Future<void> getUserProfileData() async {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+
+    if (userDoc.exists) {
+      setState(() {
+        userData = userDoc.data() as Map<String, dynamic>?; // Store the data and trigger rebuild
+      });
+    }
+  }
+
+  // Function for signing out the user
+  void _signOut() async {
+
+    await _auth.signOut(); // sign out the user
+
+    setState(() { // reset the navigation flag to reset the popup behavior
+      _hasNavigated = false;
+    });
+
+    // Update login state in SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', false);
+
+    Navigator.push( // once signed out, navigate to the splash screen
+      context,
+      MaterialPageRoute(
+        builder: (context) => MyHomePage(title: "Watch me")
+      ),
+    );
   }
 
    // Function to toggle the visibility of the column
@@ -77,6 +164,33 @@ void checkHourTimer() {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: const Color(0xFFDEECFB),
+          actions: [
+            // Create a dropdown menu for the settings
+            // Log out button
+            PopupMenuButton<String>(
+              icon: Icon(Icons.settings, color: Colors.black, size: 24.0),
+              onSelected: (value) {
+                if (value == 'sign_out') {
+                  _signOut();
+                }
+              },
+              itemBuilder: (BuildContext context) => [
+                const PopupMenuItem<String>(
+                  value: 'sign_out',
+                  child: Row(
+                    children: [
+                      Icon(Icons.logout, color: Colors.black),
+                      SizedBox(width: 10),
+                      Text("Sign Out"),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -130,7 +244,7 @@ void checkHourTimer() {
                             borderRadius: BorderRadius.circular(50.0),
                             
                             child: Image.asset(
-                              "assets/random.avif",
+                              "assets/no-picture.jpg",
                               width: 100,
                               height: 100,
                               
@@ -142,16 +256,16 @@ void checkHourTimer() {
                           mainAxisAlignment: MainAxisAlignment.center, // Centers the texts inside the Column
                           children: [
                             Text(
-                              'John',
-                              style: TextStyle(
+                              userData != null ? '${userData!['displayName']}' : 'Loading...',
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black,
                                 fontSize: 20,
                               ),
                             ),
                             Text(
-                              '@johnhotcool',
-                              style: TextStyle(
+                              userData != null ? '@${userData!['username']}' : 'Loading...',
+                              style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 13,
                               ),
@@ -256,7 +370,14 @@ void checkHourTimer() {
                     
                       children: [
                         GestureDetector(
-                          onTap: (){}, // The opening of page functionality will be here
+                          onTap: (){ // Open the Quiz page
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => QuizFirstPage(quizAnswers: quizAnswers),
+                              ),
+                            );
+                          },
                           child: Padding(
                             padding: const EdgeInsets.all(20.0),
                             child: Container(
@@ -266,17 +387,19 @@ void checkHourTimer() {
                               ),
                               height: 100,
                               
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
+                              child: const Padding(
+                                padding: EdgeInsets.all(8.0),
                                 child: Row(
                                   mainAxisAlignment:MainAxisAlignment.start,
                                   children: [
                                     Expanded(
                                       flex:8,
                                       child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start, // !Align text to the start
                                         children: [
-                                          Text('Recommendation Test', style: TextStyle(fontWeight: FontWeight.bold),),
-                                          Text('Let [character/assistant name] help you decide what to watch next!')
+                                          Text('Recommendation Quiz', style: TextStyle(fontWeight: FontWeight.bold),),
+                                          SizedBox(height: 4), // !Add spacing between title and description
+                                          Text('Let us help you decide what to watch next by answering some questions!')
                                         ],
                                       ),
                                     ),
@@ -292,7 +415,17 @@ void checkHourTimer() {
                         ),
                         
                         GestureDetector(
-                          onTap: (){}, // The opening of page functionality will be here
+                          onTap: () async { // Open the Wheel page
+                            await quizAnswers.userChoosesFavoriteGenres();
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => MyWheel(quizAnswers: 
+                                UserQuizAnswers(genres: quizAnswers.genres, contentType: ['either']),
+                              ),
+                              ),
+                            );
+                          }, 
                           child: Padding(
                             padding: const EdgeInsets.all(20.0),
                             child: Container(
@@ -312,7 +445,7 @@ void checkHourTimer() {
                                       child: Column(
                                         children: [
                                           Text('Spin the wheel', style: TextStyle(fontWeight: FontWeight.bold),),
-                                          Text('Feeling experimental? Let luck decide for you!')
+                                          Text('Let luck decide what to watch among your favorite genres!')
                                         ],
                                       ),
                                     ),
@@ -404,10 +537,11 @@ void checkHourTimer() {
                                   padding: const EdgeInsets.only(right: 8.0),
                                   child: GestureDetector(
                                     onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(builder: (context) => MoviePage()), 
-                                        );
+                                      // ADD NAVIGATION HERE
+                                        // Navigator.push(
+                                        //   context,
+                                        //   MaterialPageRoute(builder: (context) => MoviePage()), 
+                                        // );
                                       },
                                     child: Material(
                                        elevation: 10,
@@ -616,9 +750,9 @@ class WindowGettingDark extends StatelessWidget {
                             side: BorderSide(width: 0.5, color: Colors.black), 
                             backgroundColor: Color(0xFF3B4AEE )),
                           onPressed: () {
-                          // Navigator.push(
-                          //   context, MaterialPageRoute(
-                          //     builder: (context) => WheelResult()));
+                          Navigator.push(
+                            context, MaterialPageRoute(
+                              builder: (context) => MyTimeOfDay()));
                         }, 
                         child: Text('Open homepage', style: TextStyle(color: Colors.white,),)),
                       ],
@@ -724,10 +858,11 @@ class addToWatchList extends StatelessWidget {
                                 children: [
                                   GestureDetector(
                                     onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(builder: (context) => MoviePage()), 
-                                      );
+                                      // ADD NAVIGATION HERE
+                                      // Navigator.push(
+                                      //   context,
+                                      //   MaterialPageRoute(builder: (context) => MoviePage()), 
+                                      // );
                                     },
                                     child: Padding(
                                       padding: const EdgeInsets.all(8.0),
@@ -771,8 +906,10 @@ class addToWatchList extends StatelessWidget {
 
 //UI of the single movie page
 class MoviePage extends StatefulWidget {
-  
-  const MoviePage({super.key});
+
+  final String title;
+  final int id;
+  const MoviePage({required this.title, required this.id});
 
   @override
   State<MoviePage> createState() => _MoviePageState();
@@ -780,19 +917,126 @@ class MoviePage extends StatefulWidget {
   bool isWatched = false; // Tracks if "Watched" is selected
 class _MoviePageState extends State<MoviePage> {
   late YoutubePlayerController _controller;
+  // Map to store the title details
+  Map<String, dynamic>? titleDetails;
+  bool isLoading = true;
+  // store the streaming platforms
+  List<dynamic> preferredSources = [];
+  List<dynamic> matchedSources = [];
+
+    // Map of platform names and their respective icon paths
+  final Map<String, String> platformIcons = {
+    "Netflix": "assets/icons/netflix.png",
+    "Hulu": "assets/icons/hulu.webp",
+    "Max": "assets/icons/max.webp",
+    "Prime Video": "assets/icons/prime_video.png",
+    "Disney+": "assets/icons/disney_plus.jpg",
+    "AppleTV+": "assets/icons/apple_tv_plus.png",
+    "BBC iPlayer": "assets/icons/bbc_iplayer.png",
+    "Hayu": "assets/icons/hayu.jpg",
+    "Paramount+": "assets/icons/paramount_plus.svg",
+    "Showtime": "assets/icons/showtime.png",
+    "Youtube Premium": "assets/icons/youtube_premium.webp",
+    "Crunchyroll Premium": "assets/icons/crunchyroll.webp",
+    "Crunchyroll": "assets/icons/crunchyroll.webp",
+    "Funimation": "assets/icons/funimation.png",
+    "TLC GO": "assets/icons/tlc_go.png",
+  };
 
   @override
   void initState() {
     super.initState();
-    _controller = YoutubePlayerController(
-      initialVideoId: '8RBNHdG35WY', // Trying to embedd the ID of the mamma mia trailer, can be populated with API after ?
-      flags: YoutubePlayerFlags(
-        autoPlay: false,
-        mute: false,
-        enableCaption: false,
+    fetchUserPreferredSources();
+    fetchTitleDetails(widget.id);
+    // _controller = YoutubePlayerController(
+    //   initialVideoId: '8RBNHdG35WY', // Trying to embedd the ID of the mamma mia trailer, can be populated with API after ?
+    //   flags: YoutubePlayerFlags(
+    //     autoPlay: false,
+    //     mute: false,
+    //     enableCaption: false,
       
-      ),
+    //   ),
+    // );
+  }
+
+  // Fetch the streaming platforms of the authenticated user from Firestore
+  Future<void> fetchUserPreferredSources() async {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    setState(() {
+      preferredSources = userDoc['streamingPlatforms']; 
+    });
+  }
+
+  // Fetch the details for the recommended title
+  Future<void> fetchTitleDetails(int id) async {
+
+    final String apiKey = 'GcTk6X8lq019Wa80cY5DUgYYlc0dfiu4BFL8RQVd'; 
+    final String apiUrl = "https://api.watchmode.com/v1/title";
+    // final details = await fetchMovieDetailsApi(id);
+    print("Fetching title details for id: $id");
+    // Constructing the URL with parameters
+    final url = Uri.parse(
+      '$apiUrl/$id/details/?apiKey=$apiKey&append_to_response=sources',
     );
+    try {
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        // Decode the JSON response
+        final data = json.decode(response.body);
+        print("Fetched title details: $data");
+        // Check for 'trailer' and 'trailer_thumbnail' keys
+        final trailer = data.containsKey('trailer') ? data['trailer'] : null;
+        final trailerThumbnail = data.containsKey('trailer_thumbnail') ? data['trailer_thumbnail'] : null;
+        final sources = data.containsKey('sources') ? data['sources'] : null;
+        final poster = data['poster'];
+
+        print("Trailer link fetched: $trailer, Trailer thumbnail link: $trailerThumbnail, sources: $sources");
+
+        setState(() {
+          titleDetails = data;
+          isLoading = false;
+          if (trailer != null) {
+            final videoId = Uri.parse(trailer).queryParameters['v'];
+            _controller = YoutubePlayerController(
+              initialVideoId: videoId!,
+              flags: YoutubePlayerFlags(
+                autoPlay: false,
+                mute: false,
+                enableCaption: false,
+              ),
+            );
+          }
+        });
+
+        matchSources();
+      }
+      else {
+        print('Failed to fetch title details. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error occurred fetching title details: $e');
+    }
+  }
+
+  // Create a list of matching streaming platforms of the user's preffered ones and the ones that the title is available on
+  void matchSources() {
+    if (titleDetails != null) {
+      List<dynamic> sources = titleDetails!['sources'] ?? [];
+      Set<String> uniquePlatformNames = {}; // Set to keep track of unique platforms
+
+      // Filter sources based on user preferences and unique platform names
+      for (var source in sources) {
+        String sourceName = source['name'];
+        if (preferredSources.contains(sourceName) && !uniquePlatformNames.contains(sourceName)) {
+          uniquePlatformNames.add(sourceName);
+          matchedSources.add(source);
+        }
+      }
+      print("Unique platforms found: $uniquePlatformNames");
+      print("Matched sources: $matchedSources");
+    }
   }
 
   @override
@@ -807,7 +1051,7 @@ class _MoviePageState extends State<MoviePage> {
       child: Scaffold(
         body: SingleChildScrollView(
           child: Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [Color(0xFFDEECFB), Color(0xFFF1F2B5)],
                 begin: Alignment.topCenter,
@@ -849,11 +1093,14 @@ class _MoviePageState extends State<MoviePage> {
                     ),
                   ),
           
-                  Column(
+                  isLoading
+                  ? Center(child: CircularProgressIndicator())
+                  : Column(
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
-                        child: Text('Mamma Mia', style: TextStyle(
+                        child: Text(titleDetails!['title'] ?? 'Title not available', 
+                        style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF3B4AEE)
@@ -863,17 +1110,43 @@ class _MoviePageState extends State<MoviePage> {
                       // Image.asset("assets/Mamma.jpeg",
                       // height: 180,
                       // width: MediaQuery.of(context).size.width,), //space for trailer
+                      
+                      // REPLACE POSTER WITH COMMENTED TRAILER
+                      // YoutubePlayer( //Embedded the 
+                      //   controller: _controller,
+                      //   showVideoProgressIndicator: true,
+                      //   progressIndicatorColor: Color(0xFF3B4AEE),
+                      //   progressColors: const ProgressBarColors(
+                      //     playedColor: Color(0xFFFFFCA1),
+                      //     handleColor: Color(0xFFFFFCA1),
+                      //   ),
+                      //   width: MediaQuery.of(context).size.width,
+                      // ),
+                      // Image.network(
+                      //   titleDetails!['poster'], // Use the youtube trailer instead
+                      //   height: 250,
+                      //   fit: BoxFit.cover,
+                      //   width: MediaQuery.of(context).size.width,
+                      // ),
 
-                      YoutubePlayer( //Embedded the 
-                        controller: _controller,
-                        showVideoProgressIndicator: true,
-                        progressIndicatorColor: Color(0xFF3B4AEE),
-                        progressColors: const ProgressBarColors(
-                          playedColor: Color(0xFFFFFCA1),
-                          handleColor: Color(0xFFFFFCA1),
-                        ),
-                        width: MediaQuery.of(context).size.width,
-                      ),
+                      // Conditional rendering of YouTube player or poster image
+                      titleDetails!['trailer'] != null
+                        ? YoutubePlayer(
+                            controller: _controller,
+                            showVideoProgressIndicator: true,
+                            progressIndicatorColor: Color(0xFF3B4AEE),
+                            progressColors: const ProgressBarColors(
+                              playedColor: Color(0xFFFFFCA1),
+                              handleColor: Color(0xFFFFFCA1),
+                            ),
+                            width: MediaQuery.of(context).size.width,
+                          )
+                        : Image.network(
+                            titleDetails!['poster'],
+                            height: 250,
+                            fit: BoxFit.cover,
+                            width: MediaQuery.of(context).size.width,
+                          ),
           
                       Padding(
                         padding: const EdgeInsets.only(top:2.0, bottom: 2.0),
@@ -908,35 +1181,91 @@ class _MoviePageState extends State<MoviePage> {
                       ),
           
                     Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text('Donna, an independent hotelier, is preparing for her daughters wedding with the help of two old friends.',
+                      padding: const EdgeInsets.all(16.0),
+                      child: Text(titleDetails!['plot_overview'] ?? 'Plot overview not available',
                       textAlign: TextAlign.justify,),
                     ),
                     
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row( 
-                        mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right:8.0),
-                            child: Text('Where to watch?', style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16
-                            ),),
-                          ),
-                          Image.asset("assets/netflix.png", width: 20, height: 20,)
+                    // Padding(
+                    //   padding: const EdgeInsets.all(8.0),
+                    //   child: Row( 
+                    //     mainAxisAlignment: MainAxisAlignment.start,
+                    //       children: [
+                    //       Padding(
+                    //         padding: const EdgeInsets.only(right:8.0),
+                    //         child: Text('Where to watch?', style: TextStyle(
+                    //           fontWeight: FontWeight.bold,
+                    //           fontSize: 16
+                    //         ),),
+                    //       ),
+                    //       // REPLACE WITH SOURCES
+                    //       Image.asset("assets/icons/netflix.png", width: 20, height: 20,)
                                 
-                        ],),
+                    //     ],),
+                    // ),
+
+                    // Display matched sources with icons
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8.0),
+                            child: Text(
+                              'Platforms',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                          ),
+                          // Display each platform
+                          Align(
+                            alignment: AlignmentDirectional.topStart, // Align Wrap contents to the left
+                            child: Wrap(
+                              spacing: 8.0,
+                              runSpacing: 8.0, // Space between rows of items
+                              children: matchedSources.map<Widget>((source) {
+                                String sourceName = source['name'];
+                                String? iconPath = platformIcons[sourceName];
+                            
+                                // Only display if the icon path exists
+                                if (iconPath != null) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: Color(0xFFFFFCA1), // Card background color
+                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset(
+                                          iconPath,
+                                          width: 24, // Icon size
+                                          height: 24,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(sourceName), // Platform name
+                                      ],
+                                    ),
+                                  );
+                                } else {
+                                  return SizedBox(); // Return an empty widget if icon path is not found
+                                }
+                              }).toList(),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    
           
                     Padding(
-                      padding: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(16.0),
                       child: Row( 
                         mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right:8.0),
+                          const Padding(
+                            padding: EdgeInsets.only(right:8.0),
                             child: Text('Rating', style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16
@@ -950,48 +1279,45 @@ class _MoviePageState extends State<MoviePage> {
                               borderRadius: BorderRadius.circular(3),
                               color: Color(0xFFFFFCA1)
                             ),
-                            child: Center(child: Text('8.3')))
+                            child: Center(child: Text('${titleDetails!['user_rating'] ?? 'N/A'}')))
                                 
                         ],),
                     ),
-          
+
+                    // Genres of the title
                     Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row( 
-                        mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: Text('Genres', style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16
-                            ),),
-                          ),
-
-                          Padding(
-                            padding: const EdgeInsets.only(right:8.0),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(3),
-                                color: Color(0xFFFFFCA1)
-                              ),
-                              child: Center(child: Padding(
-                                padding: const EdgeInsets.all(3.0),
-                                child: Text('Musical'),
-                              ))),
-                          ),
-
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(3),
-                              color: Color(0xFFFFFCA1)
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8.0),
+                            child: Text(
+                              'Genres',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
-                            child: Center(child: Padding(
-                              padding: const EdgeInsets.all(3.0),
-                              child: Text('Feel good'),
-                            ))),
-                                
-                        ],),
+                          ),
+                          // Display each genre
+                          Align(
+                            alignment: AlignmentDirectional.topStart, // Align Wrap contents to the left
+                            child: Wrap(
+                              spacing: 8.0, // Space between the genre containers horizontally
+                              runSpacing: 4.0, // Space between the genre containers vertically
+                              children: [
+                                for (var genre in titleDetails!['genre_names'] ?? [])
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(3),
+                                      color: const Color(0xFFFFFCA1),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                                    child: Text(genre),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
           
                     Row( 
@@ -1023,10 +1349,10 @@ class _MoviePageState extends State<MoviePage> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.all(15.0),
+                              padding: const EdgeInsets.all(16.0),
                               child: Container(
                                 width: 300,
-                                height: 100,
+                                height: 150,
                                 decoration: BoxDecoration(
                                   color: Color(0xFFDEECFB),
                                   borderRadius: BorderRadius.circular(10),
@@ -1042,7 +1368,7 @@ class _MoviePageState extends State<MoviePage> {
                                     children: [
                                       Align(
                                         alignment: Alignment.centerLeft,
-                                        child: Text('48holly_mo', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                        child: Text('@48holly_mo', style: TextStyle(fontWeight: FontWeight.bold),)),
                                                           
                                       Text('This movie changed my life. I got so moved by the amazing story that I left the job I hated! YOLO ')
                                     ],
@@ -1055,7 +1381,7 @@ class _MoviePageState extends State<MoviePage> {
                               padding: const EdgeInsets.all(15.0),
                               child: Container(
                                 width: 300,
-                                height: 100,
+                                height: 150,
                                 decoration: BoxDecoration(
                                   color: Color(0xFFDEECFB),
                                   borderRadius: BorderRadius.circular(10),
@@ -1071,7 +1397,7 @@ class _MoviePageState extends State<MoviePage> {
                                     children: [
                                       Align(
                                         alignment: Alignment.centerLeft,
-                                        child: Text('grandeMovieFan', style: TextStyle(fontWeight: FontWeight.bold),)),
+                                        child: Text('@grandeMovieFan', style: TextStyle(fontWeight: FontWeight.bold),)),
                                                           
                                       Text('Absolutely love this movie, you have to see it!!!! <3')
                                     ],
