@@ -102,7 +102,7 @@ void resetSteps(DateTime now) {
 void assessActivity() {
   DateTime now = DateTime.now(); // Get the current date and time
 
-  if (_stepsToday < 200 && now.hour >= 17) { // Fulfill both conditions (only 200 steps and past 5pm)
+  if (_stepsToday < 200 && now.hour >= 9) { // Fulfill both conditions (only 200 steps and past 5pm)
     print('You have been not so active today.');
   }
 }
@@ -124,7 +124,7 @@ void assessActivity() {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top:40.0,),
+                      padding: const EdgeInsets.only(top:80.0,),
                       child: Text('Hi Alex, it seems that you haven’t been active today..',
                       textAlign: TextAlign.center,
                       style: TextStyle(

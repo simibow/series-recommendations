@@ -637,7 +637,7 @@ class WindowGettingDark extends StatelessWidget {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top:40.0,),
+                      padding: const EdgeInsets.only(top:120.0,),
                       child: Text('It’s getting dark.. I suggest you watch something relaxing to unwind..',
                       textAlign: TextAlign.center,
                       style: TextStyle(
